@@ -1677,6 +1677,7 @@ button.danger:active {
   display: block;
 }
 
+.app-grid-empty,
 .recommend-empty {
   grid-column: 1 / -1;
   text-align: center;

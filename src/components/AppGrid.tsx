@@ -16,6 +16,12 @@ const MOVE_THRESHOLD = 6;
 const FLIP_DURATION = 220;
 const DRAG_SCALE = 1.06;
 
+const emptyMessages = {
+  ja: '保存済みのサイトはありません。「Edit」を選んで「+」でサイトを追加するか、「Discover」でおすすめアプリを探せます。',
+  en: 'No saved sites yet. Choose Edit, then + to add a site, or open Discover to browse recommended apps.',
+  zh: '尚未保存任何网站。选择 Edit 后点击 + 添加网站，或打开 Discover 浏览推荐应用。',
+};
+
 export function AppGrid({
   sites,
   isEditMode,
@@ -233,8 +239,14 @@ export function AppGrid({
     }
   };
 
+  const language = navigator.language.toLowerCase().split('-')[0];
+  const locale = language === 'en' || language === 'zh' ? language : 'ja';
+
   return (
     <section class="app-grid">
+      {order.length === 0 && (
+        <p class="subtle app-grid-empty" lang={locale}>{emptyMessages[locale]}</p>
+      )}
       {order.map((site) => (
         <AppTile
           key={site.id}
