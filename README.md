@@ -17,3 +17,12 @@ TC Home 是一个浏览器起始页，可以收藏并快速打开常用网站和
 - [查看推荐应用列表](https://github.com/tik-choco/tc-registry/blob/main/apps.json)
 
 点击 **+** 并输入网址，或从推荐列表中选择应用。要在本地运行 TC Home，请先执行 `npm ci`，再执行 `npm run dev`，然后打开终端中显示的地址。
+
+## 日本語
+
+TC Home は、お気に入りのウェブサイトやウェブアプリを保存して開ける、ブラウザーのスタートページです。
+
+- [TC Home を開く](https://tik-choco.github.io/tc-home/)
+- [おすすめアプリの一覧を見る](https://github.com/tik-choco/tc-registry/blob/main/apps.json)
+
+**+** ボタンを押してウェブサイトのアドレスを入力するか、おすすめ一覧からアプリを選んで追加できます。TC Home をローカルで起動するには、まず `npm ci`、次に `npm run dev` を実行し、ターミナルに表示されたアドレスをブラウザーで開いてください。
