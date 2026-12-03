@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
-import { makeTitle, normalizeUrl, safeHostname, Site } from './utils/site';
+import { makeTitle, validateWebsiteAddress, Site } from './utils/site';
 import { useSites } from './hooks/useSites';
 import { useAutoTitle } from './hooks/useAutoTitle';
 import { useSettings } from './hooks/useSettings';
@@ -34,6 +34,7 @@ export function App() {
   } = useSites();
 
   const [input, setInput] = useState('');
+  const [showAddressError, setShowAddressError] = useState(false);
   const [titleInput, setTitleInput] = useState('');
   const [message, setMessage] = useState('URL を入力して追加できます。');
   const [isEditMode, setIsEditMode] = useState(false);
@@ -65,8 +66,9 @@ export function App() {
     });
   }
 
+  const address = validateWebsiteAddress(input);
   const { isFetching } = useAutoTitle({
-    url: normalizeUrl(input),
+    url: address.url?.href ?? '',
     isEnabled: isCreating,
     titleInput,
     onTitle: setTitleInput,
@@ -175,21 +177,13 @@ export function App() {
   }, [syncStatus, hasRemoteStateDiff]);
 
   const saveSite = () => {
-    const url = normalizeUrl(input);
-    if (!url) {
-      setMessage('URL を入力してください。');
+    const parsed = address.url;
+    if (!parsed) {
+      setShowAddressError(true);
       return;
     }
 
-    let parsed: URL;
-    try {
-      parsed = new URL(url);
-    } catch {
-      setMessage('URL 形式が正しくありません。');
-      return;
-    }
-
-    const hostname = safeHostname(parsed.toString());
+    const hostname = parsed.hostname;
     const title = titleInput || makeTitle(hostname);
 
     if (editingId) {
@@ -223,6 +217,7 @@ export function App() {
   };
 
   const handleTileEdit = (site: Site, rect: DOMRect) => {
+    setShowAddressError(false);
     setPopupStyle(computePopupStyle(rect));
     setIsCreating(false);
     setEditingId(site.id);
@@ -231,6 +226,7 @@ export function App() {
   };
 
   const handleAddClick = (rect: DOMRect) => {
+    setShowAddressError(false);
     setPopupStyle(computePopupStyle(rect));
     setIsCreating(true);
     setEditingId(null);
@@ -256,9 +252,13 @@ export function App() {
         url={input}
         title={titleInput}
         message={message}
+        addressError={showAddressError ? address.error : undefined}
         isFetching={isFetching}
         onClose={handleCloseAddPanel}
-        onUrlChange={setInput}
+        onUrlChange={(value) => {
+          setShowAddressError(false);
+          setInput(value);
+        }}
         onTitleChange={setTitleInput}
         onSave={saveSite}
       />

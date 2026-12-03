@@ -4,11 +4,27 @@ type Props = {
   url: string;
   title: string;
   message: string;
+  addressError?: 'empty' | 'invalid';
   isFetching: boolean;
   onClose: () => void;
   onUrlChange: (value: string) => void;
   onTitleChange: (value: string) => void;
   onSave: () => void;
+};
+
+const addressErrors = {
+  ja: {
+    empty: 'ウェブサイトのアドレスを入力してください。',
+    invalid: 'example.com のように、正しいウェブサイトのアドレスを入力してください。',
+  },
+  en: {
+    empty: 'Enter a website address.',
+    invalid: 'Enter a valid website address, such as example.com.',
+  },
+  zh: {
+    empty: '请输入网站地址。',
+    invalid: '请输入有效的网站地址，例如 example.com。',
+  },
 };
 
 export function AddPanel({
@@ -17,12 +33,17 @@ export function AddPanel({
   url,
   title,
   message,
+  addressError,
   isFetching,
   onClose,
   onUrlChange,
   onTitleChange,
   onSave,
 }: Props) {
+  const language = navigator.language.toLowerCase().split('-')[0];
+  const locale = language === 'en' || language === 'zh' ? language : 'ja';
+  const error = open && addressError ? addressErrors[locale][addressError] : '';
+
   return (
     <div class={`add-panel-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
       <div
@@ -41,6 +62,8 @@ export function AddPanel({
               type="url"
               value={url}
               placeholder="https://example.com"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'site-url-error' : undefined}
               onInput={(event) => onUrlChange((event.currentTarget as HTMLInputElement).value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') onSave();
@@ -60,7 +83,10 @@ export function AddPanel({
               }}
             />
           </div>
-          <p class="hint">{message}</p>
+          <div id="site-url-error" class={error ? 'hint' : undefined} role="alert" lang={locale}>
+            {error}
+          </div>
+          {!error && <p class="hint">{message}</p>}
           <div class="add-actions">
             <button type="button" class="ghost" onClick={onClose}>
               キャンセル

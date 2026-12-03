@@ -15,12 +15,14 @@ export function useAutoTitle({ url, isEnabled, titleInput, onTitle, onMessage }:
   useEffect(() => {
     if (!isEnabled) {
       setLastFetchedUrl(null);
+      setIsFetching(false);
       return;
     }
 
-    if (!url.trim()) return;
-    if (titleInput.trim()) return;
-    if (url === lastFetchedUrl) return;
+    if (!url.trim() || titleInput.trim() || url === lastFetchedUrl) {
+      setIsFetching(false);
+      return;
+    }
 
     let canceled = false;
     const controller = new AbortController();

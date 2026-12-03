@@ -21,6 +21,26 @@ export function normalizeUrl(input: string) {
   return `https://${trimmed}`;
 }
 
+export function validateWebsiteAddress(input: string) {
+  const trimmed = input.trim();
+  if (!trimmed) return { error: 'empty' } as const;
+
+  if (/^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return { error: 'invalid' } as const;
+  }
+
+  const url = normalizeUrl(trimmed);
+  if (/\s|\\/.test(trimmed) || !/^https?:\/\/[^/?#]/i.test(url)) {
+    return { error: 'invalid' } as const;
+  }
+
+  try {
+    return { url: new URL(url) } as const;
+  } catch {
+    return { error: 'invalid' } as const;
+  }
+}
+
 // Key for "is this app already added?" comparisons: ignores protocol,
 // trailing slashes, and case so trivial URL variations still match.
 export function normalizeUrlKey(url: string) {
