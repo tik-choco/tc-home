@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tik-choco/mistlib": "0.7.1",
+    "@tik-choco/mistlib": "0.8.0-beta.6",
     "@tik-choco/mistlib-web": "0.3.0",
     "preact": "^10.26.4",
     "qrcode": "^1.5.4"
