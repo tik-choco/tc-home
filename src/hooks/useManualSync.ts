@@ -421,22 +421,21 @@ export function useManualSync({
         onNeighbors: sendCurrentSnapshot,
       }));
 
-      if (sessionId === connectSessionRef.current) {
-        node.joinRoom(buildTransportRoomId(normalizedRoomId));
-        activeRoomIdRef.current = normalizedRoomId;
-        setStatus('connected');
-        refreshPeerCount(node);
-      }
+      // joinRoomAsync resolves once the room is actually usable and rejects
+      // when the join fails, so the status stays 'connecting' until then and
+      // a failed join lands in the catch below instead of a false 'connected'.
+      await node.joinRoomAsync(buildTransportRoomId(normalizedRoomId));
+      if (sessionId !== connectSessionRef.current) return;
 
-      // 接続直後はルームへの登録が完了するまで極短時間待ってからリクエストを送る
-      window.setTimeout(() => {
-        if (sessionId !== connectSessionRef.current) return;
-        sendMessage({
-          type: 'request-snapshot',
-          roomId: normalizedRoomId,
-          from: deviceId,
-        });
-      }, 100);
+      activeRoomIdRef.current = normalizedRoomId;
+      setStatus('connected');
+      refreshPeerCount(node);
+
+      sendMessage({
+        type: 'request-snapshot',
+        roomId: normalizedRoomId,
+        from: deviceId,
+      });
 
       clearBroadcastTimer();
       queuedSnapshotRef.current = makeSnapshot();
