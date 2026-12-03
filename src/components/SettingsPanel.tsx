@@ -1,3 +1,4 @@
+import { getLocale } from '../utils/locale';
 import { storage_add } from '@tik-choco/mistlib-web';
 import { getMistNode } from '../utils/mist';
 import { requestOnboarding } from '../lib/onboarding';
@@ -30,13 +31,13 @@ const TILE_STYLE_OPTIONS: { value: TileStyle; label: string }[] = [
   { value: 'frosted', label: 'くもりガラス' },
 ];
 
-const ACCENT_PRESETS: { value: string; label: string }[] = [
-  { value: '', label: 'ティール' },
-  { value: '#2563eb', label: 'ブルー' },
-  { value: '#7c3aed', label: 'パープル' },
-  { value: '#db2777', label: 'ピンク' },
-  { value: '#ea580c', label: 'オレンジ' },
-  { value: '#16a34a', label: 'グリーン' },
+const ACCENT_PRESETS: { value: string; label: Record<ReturnType<typeof getLocale>, string> }[] = [
+  { value: '', label: { ja: 'ティール', en: 'Teal', zh: '蓝绿色' } },
+  { value: '#2563eb', label: { ja: 'ブルー', en: 'Blue', zh: '蓝色' } },
+  { value: '#7c3aed', label: { ja: 'パープル', en: 'Purple', zh: '紫色' } },
+  { value: '#db2777', label: { ja: 'ピンク', en: 'Pink', zh: '粉色' } },
+  { value: '#ea580c', label: { ja: 'オレンジ', en: 'Orange', zh: '橙色' } },
+  { value: '#16a34a', label: { ja: 'グリーン', en: 'Green', zh: '绿色' } },
 ];
 
 const DEFAULT_ACCENT_HEX = '#0d9488';
@@ -88,6 +89,7 @@ export function SettingsPanel({
   onTileStyleChange,
   onAccentColorChange,
 }: Props) {
+  const locale = getLocale();
   const handleFileChange = async (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -113,7 +115,7 @@ export function SettingsPanel({
             <p class="subtle">Customize theme and background</p>
           </div>
 
-          <button type="button" class="settings-close" onClick={onClose} aria-label="Close settings">
+          <button type="button" class="settings-close" onClick={onClose} lang={locale} aria-label={{ ja: '設定を閉じる', en: 'Close settings', zh: '关闭设置' }[locale]}>
             <span aria-hidden="true">×</span>
           </button>
         </div>
@@ -160,12 +162,13 @@ export function SettingsPanel({
                 const selected = accentColor === preset.value;
                 return (
                   <button
-                    key={preset.label}
+                    key={preset.value}
                     type="button"
                     class="accent-swatch"
                     style={`background: ${preset.value || DEFAULT_ACCENT_HEX};`}
                     aria-pressed={selected}
-                    aria-label={preset.label}
+                    lang={locale}
+                    aria-label={preset.label[locale]}
                     onClick={() => onAccentColorChange(preset.value)}
                   />
                 );

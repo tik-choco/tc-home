@@ -1,3 +1,4 @@
+import { getLocale } from '../utils/locale';
 import type { Site } from '../utils/site';
 import { SiteIcon } from './SiteIcon';
 
@@ -28,6 +29,13 @@ export function AppTile({
   onPointerUp,
   onPointerCancel,
 }: Props) {
+  const locale = getLocale();
+  const removeLabel = {
+    ja: `${site.title}を削除`,
+    en: `Remove ${site.title}`,
+    zh: `移除${site.title}`,
+  }[locale];
+
   return (
     <button
       type="button"
@@ -50,13 +58,14 @@ export function AppTile({
         <button
           type="button"
           class="app-remove"
-          aria-label="Remove app"
+          lang={locale}
+          aria-label={removeLabel}
           onClick={(event) => {
             event.stopPropagation();
             onRemove();
           }}
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>

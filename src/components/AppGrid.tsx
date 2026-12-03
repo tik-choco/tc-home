@@ -1,3 +1,4 @@
+import { getLocale } from '../utils/locale';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Site } from '../utils/site';
 import { AppTile } from './AppTile';
@@ -239,8 +240,7 @@ export function AppGrid({
     }
   };
 
-  const language = navigator.language.toLowerCase().split('-')[0];
-  const locale = language === 'en' || language === 'zh' ? language : 'ja';
+  const locale = getLocale();
 
   return (
     <section class="app-grid">
@@ -268,6 +268,7 @@ export function AppGrid({
         <button
           type="button"
           class="app-tile app-add"
+          lang={locale}
           onClick={(event) => {
             const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
             onAddClick(rect);
@@ -277,7 +278,7 @@ export function AppGrid({
             <span class="app-icon-fallback">+</span>
           </div>
           <div class="app-name">
-            <strong>Add App</strong>
+            <strong>{{ ja: 'アプリを追加', en: 'Add App', zh: '添加应用' }[locale]}</strong>
           </div>
         </button>
       ) : null}

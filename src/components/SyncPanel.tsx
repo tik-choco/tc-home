@@ -1,3 +1,5 @@
+import { getLocale } from '../utils/locale';
+
 type Props = {
   open: boolean;
   onClose: () => void;
@@ -36,6 +38,7 @@ export function SyncPanel({
   onShowQR,
   onDisconnect,
 }: Props) {
+  const locale = getLocale();
   const isActive = status === 'connecting' || status === 'connected';
 
   return (
@@ -72,7 +75,7 @@ export function SyncPanel({
                 {roomId ? 'Copy' : 'Invite'}
               </button>
               {roomId && (
-                <button type="button" onClick={onShowQR} aria-label="QRコードを表示">
+                <button type="button" onClick={onShowQR} lang={locale} aria-label={{ ja: 'QRコードを表示', en: 'Show QR code', zh: '显示二维码' }[locale]}>
                   QR
                 </button>
               )}

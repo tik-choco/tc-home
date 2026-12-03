@@ -1,3 +1,4 @@
+import { getLocale } from '../utils/locale';
 type Props = {
   open: boolean;
   style?: Record<string, string | number> | null;
@@ -40,8 +41,7 @@ export function AddPanel({
   onTitleChange,
   onSave,
 }: Props) {
-  const language = navigator.language.toLowerCase().split('-')[0];
-  const locale = language === 'en' || language === 'zh' ? language : 'ja';
+  const locale = getLocale();
   const error = open && addressError ? addressErrors[locale][addressError] : '';
 
   return (
@@ -52,7 +52,7 @@ export function AddPanel({
         onClick={(event) => event.stopPropagation()}
       >
         <div class="add-card">
-          <button type="button" class="add-card-close" onClick={onClose} aria-label="閉じる">
+          <button type="button" class="add-card-close" onClick={onClose} lang={locale} aria-label={{ ja: '追加パネルを閉じる', en: 'Close add panel', zh: '关闭添加面板' }[locale]}>
             <span aria-hidden="true">×</span>
           </button>
           <label for="site-url">Web site URL</label>

@@ -1,9 +1,16 @@
+import { getLocale } from '../utils/locale';
 import { useMemo, useState } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { AppTile } from './AppTile';
 import { RecommendedPanel } from './RecommendedPanel';
 import { SystemIconTile } from './SystemIconTile';
+
+const toolbarLabels = {
+  ja: { toolbar: 'システム操作', discover: 'アプリを探す', settings: '設定', sync: '同期', edit: '編集', done: '編集を終了' },
+  en: { toolbar: 'System controls', discover: 'Discover', settings: 'Settings', sync: 'Sync', edit: 'Edit', done: 'Done editing' },
+  zh: { toolbar: '系统操作', discover: '发现应用', settings: '设置', sync: '同步', edit: '编辑', done: '完成编辑' },
+};
 
 type Props = {
   apps: Site[];
@@ -28,6 +35,8 @@ export function SystemApps({
   isSyncOpen,
   onAddRecommended,
 }: Props) {
+  const locale = getLocale();
+  const labels = toolbarLabels[locale];
   const { recommended } = useRecommendedApps();
   const [showRecommended, setShowRecommended] = useState(false);
 
@@ -55,10 +64,10 @@ export function SystemApps({
             mixing them into the same big-tile grid) makes it visually
             obvious which icons are "your stuff" and which are app
             controls. */}
-        <div class="system-toolbar" role="toolbar" aria-label="システム操作">
+        <div class="system-toolbar" role="toolbar" lang={locale} aria-label={labels.toolbar}>
           <SystemIconTile
             icon="app"
-            title="Discover"
+            title={labels.discover}
             onClick={() => setShowRecommended(true)}
             className={`system-toolbar-btn ${showRecommended ? 'active' : ''}`}
             active={showRecommended}
@@ -66,14 +75,14 @@ export function SystemApps({
 
           <SystemIconTile
             icon="settings"
-            title="Settings"
+            title={labels.settings}
             onClick={onOpenSettings}
             className="system-toolbar-btn"
           />
 
           <SystemIconTile
             icon="sync"
-            title="Sync"
+            title={labels.sync}
             onClick={onOpenSync}
             className={`system-toolbar-btn ${isSyncOpen ? 'active' : ''}`}
             active={isSyncOpen}
@@ -81,7 +90,7 @@ export function SystemApps({
 
           <SystemIconTile
             icon="edit"
-            title={isEditMode ? 'Done' : 'Edit'}
+            title={isEditMode ? labels.done : labels.edit}
             onClick={onToggleEdit}
             className={`system-toolbar-btn edit-toggle ${isEditMode ? 'active' : ''}`}
             active={isEditMode}

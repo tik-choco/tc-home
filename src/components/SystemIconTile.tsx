@@ -12,6 +12,7 @@ export function SystemIconTile({ title, onClick, className = '', icon, active }:
       type="button"
       class={`${active ? 'active' : ''} ${className}`}
       title={title}
+      aria-label={title}
       onClick={onClick}
     >
       <div class={`system-icon ${icon}`} aria-hidden="true">
