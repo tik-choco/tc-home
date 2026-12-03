@@ -1,0 +1,19 @@
+# TC Home
+
+## English
+
+TC Home is a browser start page for saving and opening your favorite websites and web apps.
+
+- [Open TC Home](https://tik-choco.github.io/tc-home/)
+- [Browse the recommended apps list](https://github.com/tik-choco/tc-registry/blob/main/apps.json)
+
+Use the **+** button to add a website by its address, or choose an app from the recommendations. To run TC Home locally, use `npm ci`, then `npm run dev`, and open the address printed in the terminal.
+
+## 简体中文
+
+TC Home 是一个浏览器起始页，可以收藏并快速打开常用网站和网页应用。
+
+- [打开 TC Home](https://tik-choco.github.io/tc-home/)
+- [查看推荐应用列表](https://github.com/tik-choco/tc-registry/blob/main/apps.json)
+
+点击 **+** 并输入网址，或从推荐列表中选择应用。要在本地运行 TC Home，请先执行 `npm ci`，再执行 `npm run dev`，然后打开终端中显示的地址。
