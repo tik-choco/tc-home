@@ -48,8 +48,11 @@ export function AppTile({
       onPointerCancel={onPointerCancel}
     >
       <div class="app-icon" aria-hidden="true">
-        <span class="app-icon-fallback" />
-        <SiteIcon site={site} class="app-icon-img" />
+        <SiteIcon
+          site={site}
+          class="app-icon-img"
+          fallback={Array.from(site.title.trim() || site.hostname)[0]?.toUpperCase() || '?'}
+        />
       </div>
       <div class="app-name">
         <strong>{site.title}</strong>

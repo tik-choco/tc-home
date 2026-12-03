@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { discoverPageIcon } from '../utils/iconDiscovery';
 import type { Site } from '../utils/site';
 
@@ -75,31 +75,26 @@ export function SiteIcon({ site, class: className, fallback, fallbackClass }: Pr
 
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  // A tiny-but-valid Google icon beats the letter fallback if nothing else loads.
-  const tinyFallback = useRef<string | null>(null);
-
   useEffect(() => {
     setIndex(0);
     setLoaded(false);
-    tinyFallback.current = null;
   }, [sources]);
 
   const source = sources[index];
-  const src = source ? source.url : tinyFallback.current;
 
   return (
     <>
-      {!loaded && fallback ? <span class={fallbackClass}>{fallback}</span> : null}
-      {src ? (
+      {!loaded && fallback ? <span class={fallbackClass} aria-hidden="true">{fallback}</span> : null}
+      {source ? (
         <img
           class={className}
-          src={src}
+          src={source.url}
           alt=""
+          style={loaded ? undefined : { opacity: 0 }}
           loading="lazy"
           onLoad={(event) => {
             const img = event.currentTarget as HTMLImageElement;
-            if (source?.rejectTiny && img.naturalWidth <= 16) {
-              tinyFallback.current = source.url;
+            if (source.rejectTiny && img.naturalWidth <= 16) {
               setIndex((i) => i + 1);
             } else {
               setLoaded(true);
