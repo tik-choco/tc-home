@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { makeTitle, validateWebsiteAddress, Site } from './utils/site';
+import { toSite } from './utils/recommended';
 import { useSites } from './hooks/useSites';
 import { useRecommendedApps } from './hooks/useRecommendedApps';
 import { useAutoTitle } from './hooks/useAutoTitle';
@@ -90,11 +91,7 @@ export function App() {
   }
 
   function addRecommendedSite(site: Site) {
-    saveNewSite({
-      ...site,
-      id: crypto.randomUUID(),
-      addedAt: Date.now(),
-    });
+    saveNewSite(toSite(site, crypto.randomUUID(), Date.now()));
   }
 
   const address = validateWebsiteAddress(input);

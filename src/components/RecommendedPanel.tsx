@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { getLocale } from '../utils/locale';
+import { filterRecommendedApps, listCategories } from '../utils/recommended';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
@@ -20,19 +21,19 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
   const labels = recommendationLabels[locale];
   const [query, setQuery] = useState('');
 
+  const [category, setCategory] = useState<string | null>(null);
+
   useEffect(() => {
-    if (open) setQuery('');
+    if (!open) return;
+    setQuery('');
+    setCategory(null);
   }, [open]);
 
+  const categories = useMemo(() => listCategories(recommended), [recommended]);
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
     const sorted = [...recommended].sort((a, b) => b.addedAt - a.addedAt);
-    if (!needle) return sorted;
-    return sorted.filter(
-      (site) =>
-        site.title.toLowerCase().includes(needle) || site.hostname.toLowerCase().includes(needle),
-    );
-  }, [recommended, query]);
+    return filterRecommendedApps(sorted, query, category);
+  }, [recommended, query, category]);
 
   return (
     <div class={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
@@ -63,6 +64,21 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
             onInput={(event) => setQuery((event.currentTarget as HTMLInputElement).value)}
           />
         </div>
+
+        {status === 'ready' && categories.length > 0 && (
+          <div class="browse-categories" role="group" lang={locale} aria-label={labels.categories}>
+            {[null, ...categories].map((item) => (
+              <button
+                key={item ?? ''}
+                type="button"
+                aria-pressed={category === item}
+                onClick={() => setCategory(item)}
+              >
+                {item ?? labels.all}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div class="browse-list">
           {status === 'loading' ? (

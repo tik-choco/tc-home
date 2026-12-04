@@ -3,6 +3,15 @@ import { registerHooks } from 'node:module';
 import ts from 'typescript';
 
 registerHooks({
+  // Source files import each other without extensions, as Vite allows.
+  resolve(specifier, context, nextResolve) {
+    try {
+      return nextResolve(specifier, context);
+    } catch (error) {
+      if (!specifier.startsWith('.')) throw error;
+      return nextResolve(`${specifier}.ts`, context);
+    }
+  },
   load(url, context, nextLoad) {
     if (!url.startsWith('file:') || !url.endsWith('.ts')) return nextLoad(url, context);
 

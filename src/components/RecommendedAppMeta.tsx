@@ -1,11 +1,7 @@
 import { getLocale } from '../utils/locale';
-import { type Site } from '../utils/site';
+import { describeApp, type RecommendedApp } from '../utils/recommended';
 
 type LocalizedDescription = Record<ReturnType<typeof getLocale>, string>;
-
-export type RecommendedApp = Site & {
-  description?: string | Partial<LocalizedDescription>;
-};
 
 const firstActions: ReadonlyMap<string, LocalizedDescription> = new Map([
   ['tc note', {
@@ -27,8 +23,7 @@ const firstActions: ReadonlyMap<string, LocalizedDescription> = new Map([
 
 export function RecommendedAppMeta({ site }: { site: RecommendedApp }) {
   const locale = getLocale();
-  const description = typeof site.description === 'string' ? site.description : site.description?.[locale];
-  const firstAction = description?.trim() || firstActions.get(site.title.trim().toLowerCase())?.[locale];
+  const firstAction = describeApp(site, locale, firstActions.get(site.title.trim().toLowerCase())?.[locale]);
 
   return (
     <div class="browse-meta">

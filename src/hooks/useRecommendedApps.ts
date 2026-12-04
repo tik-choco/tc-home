@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { type RecommendedApp } from '../components/RecommendedAppMeta';
+import { parseRecommendedApps, type RecommendedApp } from '../utils/recommended';
 
 const RECOMMENDED_URL = 'https://raw.githubusercontent.com/tik-choco/tc-registry/main/apps.json';
 
@@ -15,10 +15,9 @@ export function useRecommendedApps() {
         if (!res.ok) throw new Error(`Recommendations request failed (${res.status})`);
         return res.json();
       })
-      .then((data: RecommendedApp[]) => {
+      .then((data: unknown) => {
         if (canceled) return;
-        if (!Array.isArray(data)) throw new Error('Invalid recommendations catalog');
-        setRecommended(data);
+        setRecommended(parseRecommendedApps(data));
         setStatus('ready');
       })
       .catch(() => {
