@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
+import { addPanelLabels } from './addPanelLabels';
 type Props = {
   open: boolean;
   style?: Record<string, string | number> | null;
@@ -60,6 +61,7 @@ export function AddPanel({
   }, [open]);
 
   const locale = getLocale();
+  const labels = addPanelLabels[locale];
   const error = open && addressError ? addressErrors[locale][addressError] : '';
 
   return (
@@ -74,7 +76,9 @@ export function AddPanel({
           <button type="button" class="add-card-close" onClick={onClose} lang={locale} aria-label={{ ja: '追加パネルを閉じる', en: 'Close add panel', zh: '关闭添加面板' }[locale]}>
             <span aria-hidden="true">×</span>
           </button>
-          <label for="site-url">Web site URL</label>
+          <label for="site-url" lang={locale}>
+            {labels.url}
+          </label>
           <div class="add-row">
             <input
               ref={urlRef}
@@ -90,13 +94,15 @@ export function AddPanel({
               }}
             />
           </div>
-          <label for="site-title">Title (optional)</label>
+          <label for="site-title" lang={locale}>
+            {labels.title}
+          </label>
           <div class="add-row">
             <input
               id="site-title"
               type="text"
               value={title}
-              placeholder="App name"
+              placeholder={labels.titlePlaceholder}
               onInput={(event) => onTitleChange((event.currentTarget as HTMLInputElement).value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !isFetching) onSave();
