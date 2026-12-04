@@ -26,6 +26,16 @@ const systemApps: Site[] = [
   // }  
 ];
 
+const firstSaveLabels = {
+  ja: { title: '最初のショートカットを保存しました', open: '開く', dismiss: '閉じる' },
+  en: { title: 'Your first shortcut is saved', open: 'Open', dismiss: 'Dismiss' },
+  zh: { title: '已保存首个快捷方式', open: '打开', dismiss: '关闭' },
+};
+
+function openSite(url: string) {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export function App() {
   const {
     sites,
@@ -34,6 +44,21 @@ export function App() {
     removeSite,
     replaceSites,
   } = useSites();
+
+  const [firstSavedId, setFirstSavedId] = useState<string | null>(null);
+  const firstSavedSite = sites.length === 1 && sites[0].id === firstSavedId ? sites[0] : null;
+  const firstSaveDialog = useRef<HTMLDialogElement>(null);
+  const locale = getLocale();
+  const firstSave = firstSaveLabels[locale];
+
+  useEffect(() => {
+    if (firstSavedSite) firstSaveDialog.current?.showModal();
+  }, [firstSavedSite]);
+
+  function saveNewSite(site: Site) {
+    addSite(site);
+    setFirstSavedId(sites.length === 0 ? site.id : null);
+  }
 
   const [input, setInput] = useState('');
   const [showAddressError, setShowAddressError] = useState(false);
@@ -62,7 +87,7 @@ export function App() {
   }
 
   function addRecommendedSite(site: Site) {
-    addSite({
+    saveNewSite({
       ...site,
       id: crypto.randomUUID(),
       addedAt: Date.now(),
@@ -195,7 +220,7 @@ export function App() {
         hostname,
         addedAt: Date.now(),
       };
-      addSite(newSite);
+      saveNewSite(newSite);
       setMessage('サイトを追加しました。');
     }
 
@@ -269,7 +294,7 @@ export function App() {
           if (isEditMode) handleCloseAddPanel();
           setIsEditMode(!isEditMode);
         }}
-        onOpen={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+        onOpen={openSite}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenSync={handleOpenSync}
         isSyncOpen={isSyncOpen}
@@ -282,7 +307,7 @@ export function App() {
       <AppGrid
         sites={sites}
         isEditMode={isEditMode}
-        onOpen={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+        onOpen={openSite}
         onRemove={handleRemoveSite}
         onReorder={replaceSites}
         onTileEdit={handleTileEdit}
@@ -348,6 +373,24 @@ export function App() {
             handleOpenDiscover();
           }}
         />
+      )}
+
+      {firstSavedSite && (
+        <dialog
+          ref={firstSaveDialog}
+          class="first-save-dialog"
+          lang={locale}
+          aria-labelledby="first-save-title"
+          onClose={() => setFirstSavedId(null)}
+        >
+          <h2 id="first-save-title">{firstSave.title}</h2>
+          <form method="dialog" class="sync-actions">
+            <button type="submit" class="primary" onClick={() => openSite(firstSavedSite.url)}>
+              {firstSave.open}
+            </button>
+            <button type="submit" class="ghost">{firstSave.dismiss}</button>
+          </form>
+        </dialog>
       )}
     </main>
   );
