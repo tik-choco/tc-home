@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
-import { useRecommendedApps } from '../hooks/useRecommendedApps';
+import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { SiteIcon } from './SiteIcon';
 
@@ -12,6 +12,11 @@ import { SiteIcon } from './SiteIcon';
 const STEP_COUNT = 4;
 const discoverLabels = { ja: 'アプリを探す', en: 'Discover', zh: '发现应用' };
 const addWebsiteLabels = { ja: 'ウェブサイトを追加', en: 'Add a website', zh: '添加网站' };
+const recommendationLabels = {
+  ja: { error: 'おすすめアプリを読み込めませんでした。', retry: '再試行', empty: 'おすすめアプリはありません。' },
+  en: { error: 'Couldn’t load recommended apps.', retry: 'Retry', empty: 'No recommended apps available.' },
+  zh: { error: '无法加载推荐应用。', retry: '重试', empty: '暂无推荐应用。' },
+};
 
 function HomeIcon() {
   return (
@@ -96,6 +101,7 @@ function SyncIcon() {
 
 type Props = {
   sites: Site[];
+  recommendations: ReturnType<typeof useRecommendedApps>;
   onAdd: (site: Site) => void;
   onClose: () => void;
   onAddWebsite: () => void;
@@ -105,7 +111,8 @@ type Props = {
 export function Onboarding(props: Props) {
   const locale = getLocale();
   const [step, setStep] = useState(0);
-  const { recommended, isLoading } = useRecommendedApps();
+  const { recommended, status, retry } = props.recommendations;
+  const labels = recommendationLabels[locale];
 
   const existingUrls = useMemo(
     () => new Set(props.sites.map((site) => normalizeUrlKey(site.url))),
@@ -148,12 +155,15 @@ export function Onboarding(props: Props) {
               おすすめアプリの一覧から、気になるものを Add でホーム画面に追加できます。あとからいつでも追加・削除できます。
             </p>
             <div class="browse-list ob-browse-list">
-              {isLoading ? (
+              {status === 'loading' ? (
                 <p class="subtle recommend-empty">読み込み中…</p>
+              ) : status === 'error' ? (
+                <div class="recommend-empty" lang={locale}>
+                  <p class="subtle" role="alert">{labels.error}</p>
+                  <button type="button" class="ob-back" onClick={retry}>{labels.retry}</button>
+                </div>
               ) : sortedRecommended.length === 0 ? (
-                <p class="subtle recommend-empty">
-                  アプリ一覧を取得できませんでした。あとからツールバーの「Discover」タイルで追加できます。
-                </p>
+                <p class="subtle recommend-empty" lang={locale}>{labels.empty}</p>
               ) : (
                 sortedRecommended.map((site) => {
                   const added = existingUrls.has(normalizeUrlKey(site.url));

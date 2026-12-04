@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { makeTitle, validateWebsiteAddress, Site } from './utils/site';
 import { useSites } from './hooks/useSites';
+import { useRecommendedApps } from './hooks/useRecommendedApps';
 import { useAutoTitle } from './hooks/useAutoTitle';
 import { useSettings } from './hooks/useSettings';
 import { useManualSync } from './hooks/useManualSync';
@@ -44,6 +45,7 @@ export function App() {
     removeSite,
     replaceSites,
   } = useSites();
+  const recommendations = useRecommendedApps();
 
   const [firstSavedId, setFirstSavedId] = useState<string | null>(null);
   const firstSavedSite = sites.length === 1 && sites[0].id === firstSavedId ? sites[0] : null;
@@ -290,6 +292,7 @@ export function App() {
       <SystemApps
         apps={systemApps}
         sites={sites}
+        recommended={recommendations.recommended}
         isEditMode={isEditMode}
         editButtonRef={editButtonRef}
         onToggleEdit={() => {
@@ -368,6 +371,7 @@ export function App() {
       {showOnboarding && (
         <Onboarding
           sites={sites}
+          recommendations={recommendations}
           onAdd={addRecommendedSite}
           onClose={closeOnboarding}
           onAddWebsite={() => {

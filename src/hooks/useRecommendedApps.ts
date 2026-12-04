@@ -5,26 +5,34 @@ const RECOMMENDED_URL = 'https://raw.githubusercontent.com/tik-choco/tc-registry
 
 export function useRecommendedApps() {
   const [recommended, setRecommended] = useState<RecommendedApp[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let canceled = false;
     fetch(RECOMMENDED_URL)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Recommendations request failed (${res.status})`);
+        return res.json();
+      })
       .then((data: RecommendedApp[]) => {
-        if (canceled || !Array.isArray(data)) return;
+        if (canceled) return;
+        if (!Array.isArray(data)) throw new Error('Invalid recommendations catalog');
         setRecommended(data);
+        setStatus('ready');
       })
       .catch(() => {
-        /* ignore */
-      })
-      .finally(() => {
-        if (!canceled) setIsLoading(false);
+        if (!canceled) setStatus('error');
       });
     return () => {
       canceled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  return { recommended, isLoading };
+  function retry() {
+    setStatus('loading');
+    setAttempt(attempt + 1);
+  }
+
+  return { recommended, status, retry };
 }

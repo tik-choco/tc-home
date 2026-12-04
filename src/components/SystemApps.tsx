@@ -2,7 +2,7 @@ import { getLocale } from '../utils/locale';
 import { useMemo } from 'preact/hooks';
 import type { Ref } from 'preact';
 import { normalizeUrlKey, type Site } from '../utils/site';
-import { useRecommendedApps } from '../hooks/useRecommendedApps';
+import type { RecommendedApp } from './RecommendedAppMeta';
 import { AppTile } from './AppTile';
 import { RecommendedPanel } from './RecommendedPanel';
 import { SystemIconTile } from './SystemIconTile';
@@ -16,6 +16,7 @@ const toolbarLabels = {
 type Props = {
   apps: Site[];
   sites: Site[];
+  recommended: RecommendedApp[];
   isEditMode: boolean;
   editButtonRef: Ref<HTMLButtonElement>;
   onToggleEdit: () => void;
@@ -32,6 +33,7 @@ type Props = {
 export function SystemApps({
   apps,
   sites,
+  recommended,
   isEditMode,
   editButtonRef,
   onToggleEdit,
@@ -46,7 +48,6 @@ export function SystemApps({
 }: Props) {
   const locale = getLocale();
   const labels = toolbarLabels[locale];
-  const { recommended } = useRecommendedApps();
 
   const existingUrls = useMemo(
     () => new Set(sites.map((site) => normalizeUrlKey(site.url))),
