@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import { addPanelMessages } from '../components/addPanelMessages';
+import { getLocale } from '../utils/locale';
 
 export type UseAutoTitleParams = {
   url: string;
@@ -24,11 +26,12 @@ export function useAutoTitle({ url, isEnabled, titleInput, onTitle, onMessage }:
       return;
     }
 
+    const messages = addPanelMessages[getLocale()];
     let canceled = false;
     const controller = new AbortController();
 
     setIsFetching(true);
-    onMessage('タイトルを取得しています...');
+    onMessage(messages.fetchingTitle);
 
     fetch(url, { method: 'GET', signal: controller.signal })
       .then((res) => {
@@ -42,15 +45,15 @@ export function useAutoTitle({ url, isEnabled, titleInput, onTitle, onMessage }:
         setLastFetchedUrl(url);
         if (title) {
           onTitle(title);
-          onMessage('タイトルを自動入力しました。');
+          onMessage(messages.titleFilled);
         } else {
-          onMessage('タイトルの取得に失敗しました。');
+          onMessage(messages.titleFailed);
         }
       })
       .catch(() => {
         if (canceled) return;
         setLastFetchedUrl(url);
-        onMessage('タイトルの取得に失敗しました。');
+        onMessage(messages.titleFailed);
       })
       .finally(() => {
         if (canceled) return;

@@ -5,6 +5,8 @@ import { useAutoTitle } from './hooks/useAutoTitle';
 import { useSettings } from './hooks/useSettings';
 import { useManualSync } from './hooks/useManualSync';
 import { AddPanel } from './components/AddPanel';
+import { addPanelMessages } from './components/addPanelMessages';
+import { getLocale } from './utils/locale';
 import { AppGrid } from './components/AppGrid';
 import { SettingsPanel } from './components/SettingsPanel';
 import { SyncPanel } from './components/SyncPanel';
@@ -36,7 +38,7 @@ export function App() {
   const [input, setInput] = useState('');
   const [showAddressError, setShowAddressError] = useState(false);
   const [titleInput, setTitleInput] = useState('');
-  const [message, setMessage] = useState('URL を入力して追加できます。');
+  const [message, setMessage] = useState(() => addPanelMessages[getLocale()].initial);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -224,7 +226,7 @@ export function App() {
     setEditingId(null);
     setInput('');
     setTitleInput('');
-    setMessage('URL を入力して追加できます。');
+    setMessage(addPanelMessages[getLocale()].initial);
   };
 
   const handleCloseAddPanel = () => {
