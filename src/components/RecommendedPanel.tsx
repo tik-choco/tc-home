@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
+import { RecommendedAppMeta, type RecommendedApp } from './RecommendedAppMeta';
 import { SiteIcon } from './SiteIcon';
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  allApps: Site[];
+  allApps: RecommendedApp[];
   existingUrls: Set<string>;
   onAdd: (site: Site) => void;
 };
@@ -72,10 +73,7 @@ export function RecommendedPanel({ open, onClose, allApps, existingUrls, onAdd }
                       fallbackClass="browse-icon-fallback"
                     />
                   </div>
-                  <div class="browse-meta">
-                    <strong>{site.title}</strong>
-                    <span>{site.hostname}</span>
-                  </div>
+                  <RecommendedAppMeta site={site} />
                   <button
                     type="button"
                     class={`browse-add ${added ? 'is-added' : ''}`}

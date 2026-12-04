@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
-import { type Site } from '../utils/site';
+import { type RecommendedApp } from '../components/RecommendedAppMeta';
 
 const RECOMMENDED_URL = 'https://raw.githubusercontent.com/tik-choco/tc-registry/main/apps.json';
 
 export function useRecommendedApps() {
-  const [recommended, setRecommended] = useState<Site[]>([]);
+  const [recommended, setRecommended] = useState<RecommendedApp[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let canceled = false;
     fetch(RECOMMENDED_URL)
       .then((res) => res.json())
-      .then((data: Site[]) => {
+      .then((data: RecommendedApp[]) => {
         if (canceled || !Array.isArray(data)) return;
         setRecommended(data);
       })

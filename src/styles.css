@@ -1378,6 +1378,11 @@ button.ghost:hover {
   white-space: nowrap;
 }
 
+.browse-meta .browse-description {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .browse-add {
   display: inline-flex;
   align-items: center;

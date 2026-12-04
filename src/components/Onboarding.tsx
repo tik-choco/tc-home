@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import { useRecommendedApps } from '../hooks/useRecommendedApps';
+import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { SiteIcon } from './SiteIcon';
 
 // First-run guide shown by app.tsx as a modal overlay. Every step can be
@@ -162,10 +163,7 @@ export function Onboarding(props: Props) {
                           fallbackClass="browse-icon-fallback"
                         />
                       </div>
-                      <div class="browse-meta">
-                        <strong>{site.title}</strong>
-                        <span>{site.hostname}</span>
-                      </div>
+                      <RecommendedAppMeta site={site} />
                       <button
                         type="button"
                         class={`browse-add ${added ? 'is-added' : ''}`}
