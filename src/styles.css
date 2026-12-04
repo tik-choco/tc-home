@@ -16,7 +16,7 @@
   /* Text hierarchy: --text-h strong, --text body, --text-subtle faint. */
   --text-h: #1a1d23;
   --text: #5b616e;
-  --text-subtle: #8a909c;
+  --text-subtle: #686f7d;
 
   /* Surfaces & structure */
   --bg: #f5f6f8;
@@ -118,7 +118,7 @@
 
   --text-h: #e8eaed;
   --text: #a2a8b3;
-  --text-subtle: #757b86;
+  --text-subtle: #878e9a;
 
   --bg: #0b0c10;
   --bg-alt: #0e1015;
@@ -179,7 +179,7 @@
 
     --text-h: #e8eaed;
     --text: #a2a8b3;
-    --text-subtle: #757b86;
+    --text-subtle: #878e9a;
 
     --bg: #0b0c10;
     --bg-alt: #0e1015;
