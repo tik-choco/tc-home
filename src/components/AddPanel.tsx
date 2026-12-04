@@ -66,7 +66,7 @@ export function AddPanel({
               aria-describedby={error ? 'site-url-error' : undefined}
               onInput={(event) => onUrlChange((event.currentTarget as HTMLInputElement).value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') onSave();
+                if (event.key === 'Enter' && !isFetching) onSave();
               }}
             />
           </div>
@@ -79,7 +79,7 @@ export function AddPanel({
               placeholder="App name"
               onInput={(event) => onTitleChange((event.currentTarget as HTMLInputElement).value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') onSave();
+                if (event.key === 'Enter' && !isFetching) onSave();
               }}
             />
           </div>
