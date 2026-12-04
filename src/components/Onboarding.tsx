@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { SiteIcon } from './SiteIcon';
@@ -8,6 +9,7 @@ import { SiteIcon } from './SiteIcon';
 // completion flag itself is owned by the caller through `onClose`.
 
 const STEP_COUNT = 4;
+const discoverLabels = { ja: 'アプリを探す', en: 'Discover', zh: '发现应用' };
 
 function HomeIcon() {
   return (
@@ -94,6 +96,7 @@ type Props = {
   sites: Site[];
   onAdd: (site: Site) => void;
   onClose: () => void;
+  onDiscover: () => void;
 };
 
 export function Onboarding(props: Props) {
@@ -257,6 +260,11 @@ export function Onboarding(props: Props) {
             {step > 0 && (
               <button type="button" class="ob-back" onClick={() => setStep(step - 1)}>
                 戻る
+              </button>
+            )}
+            {step === 0 && (
+              <button type="button" class="ob-back" onClick={props.onDiscover}>
+                {discoverLabels[getLocale()]}
               </button>
             )}
             {step === 0 && (

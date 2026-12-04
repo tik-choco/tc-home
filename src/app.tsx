@@ -339,7 +339,15 @@ export function App() {
       />
 
       {showOnboarding && (
-        <Onboarding sites={sites} onAdd={addRecommendedSite} onClose={closeOnboarding} />
+        <Onboarding
+          sites={sites}
+          onAdd={addRecommendedSite}
+          onClose={closeOnboarding}
+          onDiscover={() => {
+            closeOnboarding();
+            handleOpenDiscover();
+          }}
+        />
       )}
     </main>
   );
