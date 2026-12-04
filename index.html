@@ -15,9 +15,19 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./pwa-icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <noscript>
+      <style>#startup-fallback { display: block; }</style>
+    </noscript>
+    <script>
+      // The entry module removes the fallback on mount, before DOMContentLoaded.
+      document.addEventListener('DOMContentLoaded', () => {
+        const fallback = document.getElementById('startup-fallback');
+        if (fallback) fallback.hidden = false;
+      });
+    </script>
   </head>
   <body>
-    <main id="startup-fallback">
+    <main id="startup-fallback" hidden>
       <h1>TC Home</h1>
       <section lang="ja">
         <h2>TC Home が開かない場合</h2>
