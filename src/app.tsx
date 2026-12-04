@@ -65,6 +65,7 @@ export function App() {
   const [titleInput, setTitleInput] = useState('');
   const [message, setMessage] = useState(() => addPanelMessages[getLocale()].initial);
   const [isEditMode, setIsEditMode] = useState(false);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [popupStyle, setPopupStyle] = useState<Record<string, string | number> | null>(null);
@@ -244,9 +245,9 @@ export function App() {
     setTitleInput(site.title);
   };
 
-  const handleAddClick = (rect: DOMRect) => {
+  const handleAddClick = (rect?: DOMRect) => {
     setShowAddressError(false);
-    setPopupStyle(computePopupStyle(rect));
+    setPopupStyle(rect ? computePopupStyle(rect) : null);
     setIsCreating(true);
     setEditingId(null);
     setInput('');
@@ -290,6 +291,7 @@ export function App() {
         apps={systemApps}
         sites={sites}
         isEditMode={isEditMode}
+        editButtonRef={editButtonRef}
         onToggleEdit={() => {
           if (isEditMode) handleCloseAddPanel();
           setIsEditMode(!isEditMode);
@@ -368,6 +370,13 @@ export function App() {
           sites={sites}
           onAdd={addRecommendedSite}
           onClose={closeOnboarding}
+          onAddWebsite={() => {
+            closeOnboarding();
+            const editButton = editButtonRef.current;
+            // Give the Add panel a home control to restore focus to.
+            editButton?.focus();
+            handleAddClick(editButton?.getBoundingClientRect());
+          }}
           onDiscover={() => {
             closeOnboarding();
             handleOpenDiscover();

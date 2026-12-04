@@ -1,5 +1,6 @@
 import { getLocale } from '../utils/locale';
 import { useMemo } from 'preact/hooks';
+import type { Ref } from 'preact';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { AppTile } from './AppTile';
@@ -16,6 +17,7 @@ type Props = {
   apps: Site[];
   sites: Site[];
   isEditMode: boolean;
+  editButtonRef: Ref<HTMLButtonElement>;
   onToggleEdit: () => void;
   onOpen: (url: string) => void;
   onOpenSettings: () => void;
@@ -31,6 +33,7 @@ export function SystemApps({
   apps,
   sites,
   isEditMode,
+  editButtonRef,
   onToggleEdit,
   onOpen,
   onOpenSettings,
@@ -95,6 +98,7 @@ export function SystemApps({
 
           <SystemIconTile
             icon="edit"
+            buttonRef={editButtonRef}
             title={isEditMode ? labels.done : labels.edit}
             onClick={onToggleEdit}
             className={`system-toolbar-btn edit-toggle ${isEditMode ? 'active' : ''}`}

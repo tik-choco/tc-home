@@ -11,6 +11,7 @@ import { SiteIcon } from './SiteIcon';
 
 const STEP_COUNT = 4;
 const discoverLabels = { ja: 'アプリを探す', en: 'Discover', zh: '发现应用' };
+const addWebsiteLabels = { ja: 'ウェブサイトを追加', en: 'Add a website', zh: '添加网站' };
 
 function HomeIcon() {
   return (
@@ -97,6 +98,7 @@ type Props = {
   sites: Site[];
   onAdd: (site: Site) => void;
   onClose: () => void;
+  onAddWebsite: () => void;
   onDiscover: () => void;
 };
 
@@ -256,6 +258,11 @@ export function Onboarding(props: Props) {
             ))}
           </div>
           <div class="ob-footer-actions">
+            {step === 0 && (
+              <button type="button" class="ob-back" lang={locale} onClick={props.onAddWebsite}>
+                {addWebsiteLabels[locale]}
+              </button>
+            )}
             {step > 0 && (
               <button type="button" class="ob-back" onClick={() => setStep(step - 1)}>
                 戻る

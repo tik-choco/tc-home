@@ -1,14 +1,18 @@
+import type { Ref } from 'preact';
+
 type Props = {
   title: string;
   onClick: () => void;
   className?: string;
   icon: 'settings' | 'edit' | 'app' | 'sync';
   active?: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
 };
 
-export function SystemIconTile({ title, onClick, className = '', icon, active }: Props) {
+export function SystemIconTile({ title, onClick, className = '', icon, active, buttonRef }: Props) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       class={`${active ? 'active' : ''} ${className}`}
       title={title}
