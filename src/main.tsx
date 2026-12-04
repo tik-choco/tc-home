@@ -5,6 +5,7 @@ import './styles.css';
 
 document.documentElement.lang = getLocale();
 render(<App />, document.getElementById('app') as HTMLElement);
+document.getElementById('startup-fallback')?.remove();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 	window.addEventListener('load', () => {
