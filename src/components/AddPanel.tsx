@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
 type Props = {
   open: boolean;
@@ -41,12 +42,30 @@ export function AddPanel({
   onTitleChange,
   onSave,
 }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const urlRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open || !panelRef.current) return;
+
+    let cancelled = false;
+    const animations = panelRef.current.getAnimations();
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) urlRef.current?.focus({ preventScroll: true });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
   const locale = getLocale();
   const error = open && addressError ? addressErrors[locale][addressError] : '';
 
   return (
     <div class={`add-panel-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
       <div
+        ref={panelRef}
         class={`add-panel ${open ? 'open' : ''}`}
         style={style ?? undefined}
         onClick={(event) => event.stopPropagation()}
@@ -58,6 +77,7 @@ export function AddPanel({
           <label for="site-url">Web site URL</label>
           <div class="add-row">
             <input
+              ref={urlRef}
               id="site-url"
               type="url"
               value={url}
