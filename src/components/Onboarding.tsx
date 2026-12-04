@@ -3,6 +3,7 @@ import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
+import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
 
 // First-run guide shown by app.tsx as a modal overlay. Every step can be
@@ -12,11 +13,6 @@ import { SiteIcon } from './SiteIcon';
 const STEP_COUNT = 4;
 const discoverLabels = { ja: 'アプリを探す', en: 'Discover', zh: '发现应用' };
 const addWebsiteLabels = { ja: 'ウェブサイトを追加', en: 'Add a website', zh: '添加网站' };
-const recommendationLabels = {
-  ja: { error: 'おすすめアプリを読み込めませんでした。', retry: '再試行', empty: 'おすすめアプリはありません。' },
-  en: { error: 'Couldn’t load recommended apps.', retry: 'Retry', empty: 'No recommended apps available.' },
-  zh: { error: '无法加载推荐应用。', retry: '重试', empty: '暂无推荐应用。' },
-};
 
 function HomeIcon() {
   return (

@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
-import { RecommendedAppMeta, type RecommendedApp } from './RecommendedAppMeta';
+import type { useRecommendedApps } from '../hooks/useRecommendedApps';
+import { getLocale } from '../utils/locale';
+import { RecommendedAppMeta } from './RecommendedAppMeta';
+import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  allApps: RecommendedApp[];
+  recommendations: ReturnType<typeof useRecommendedApps>;
   existingUrls: Set<string>;
   onAdd: (site: Site) => void;
 };
 
-export function RecommendedPanel({ open, onClose, allApps, existingUrls, onAdd }: Props) {
+export function RecommendedPanel({ open, onClose, recommendations, existingUrls, onAdd }: Props) {
+  const { recommended, status, retry } = recommendations;
+  const locale = getLocale();
+  const labels = recommendationLabels[locale];
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -20,13 +26,13 @@ export function RecommendedPanel({ open, onClose, allApps, existingUrls, onAdd }
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const sorted = [...allApps].sort((a, b) => b.addedAt - a.addedAt);
+    const sorted = [...recommended].sort((a, b) => b.addedAt - a.addedAt);
     if (!needle) return sorted;
     return sorted.filter(
       (site) =>
         site.title.toLowerCase().includes(needle) || site.hostname.toLowerCase().includes(needle),
     );
-  }, [allApps, query]);
+  }, [recommended, query]);
 
   return (
     <div class={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
@@ -34,9 +40,11 @@ export function RecommendedPanel({ open, onClose, allApps, existingUrls, onAdd }
         <div class="settings-header">
           <div>
             <h2>Discover</h2>
-            <p class="subtle">
-              {filtered.length} app{filtered.length === 1 ? '' : 's'} in the registry
-            </p>
+            {status === 'ready' && (
+              <p class="subtle">
+                {filtered.length} app{filtered.length === 1 ? '' : 's'} in the registry
+              </p>
+            )}
           </div>
           <button type="button" class="settings-close" onClick={onClose} aria-label="Close">
             ×
@@ -57,7 +65,14 @@ export function RecommendedPanel({ open, onClose, allApps, existingUrls, onAdd }
         </div>
 
         <div class="browse-list">
-          {filtered.length === 0 ? (
+          {status === 'loading' ? (
+            <p class="subtle recommend-empty" role="status" lang={locale}>{labels.loading}</p>
+          ) : status === 'error' ? (
+            <div class="recommend-empty" lang={locale}>
+              <p class="subtle" role="alert">{labels.error}</p>
+              <button type="button" class="browse-add" onClick={retry}>{labels.retry}</button>
+            </div>
+          ) : filtered.length === 0 ? (
             <p class="subtle recommend-empty">
               {query ? `“${query}” に一致するアプリはありません。` : 'アプリが見つかりません。'}
             </p>

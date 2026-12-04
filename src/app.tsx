@@ -292,7 +292,7 @@ export function App() {
       <SystemApps
         apps={systemApps}
         sites={sites}
-        recommended={recommendations.recommended}
+        recommendations={recommendations}
         isEditMode={isEditMode}
         editButtonRef={editButtonRef}
         onToggleEdit={() => {

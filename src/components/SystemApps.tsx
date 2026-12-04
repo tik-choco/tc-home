@@ -2,7 +2,7 @@ import { getLocale } from '../utils/locale';
 import { useMemo } from 'preact/hooks';
 import type { Ref } from 'preact';
 import { normalizeUrlKey, type Site } from '../utils/site';
-import type { RecommendedApp } from './RecommendedAppMeta';
+import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { AppTile } from './AppTile';
 import { RecommendedPanel } from './RecommendedPanel';
 import { SystemIconTile } from './SystemIconTile';
@@ -16,7 +16,7 @@ const toolbarLabels = {
 type Props = {
   apps: Site[];
   sites: Site[];
-  recommended: RecommendedApp[];
+  recommendations: ReturnType<typeof useRecommendedApps>;
   isEditMode: boolean;
   editButtonRef: Ref<HTMLButtonElement>;
   onToggleEdit: () => void;
@@ -33,7 +33,7 @@ type Props = {
 export function SystemApps({
   apps,
   sites,
-  recommended,
+  recommendations,
   isEditMode,
   editButtonRef,
   onToggleEdit,
@@ -111,7 +111,7 @@ export function SystemApps({
       <RecommendedPanel
         open={isDiscoverOpen}
         onClose={onCloseDiscover}
-        allApps={recommended}
+        recommendations={recommendations}
         existingUrls={existingUrls}
         onAdd={onAddRecommended}
       />
