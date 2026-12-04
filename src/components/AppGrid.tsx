@@ -19,9 +19,21 @@ const FLIP_DURATION = 220;
 const DRAG_SCALE = 1.06;
 
 const emptyLabels = {
-  ja: { message: '保存済みのサイトはありません。', add: 'サイトを追加', discover: 'アプリを探す' },
-  en: { message: 'No saved sites yet.', add: 'Add a site', discover: 'Discover' },
-  zh: { message: '尚未保存任何网站。', add: '添加网站', discover: '发现应用' },
+  ja: {
+    message: '保存済みのサイトはありません。おすすめのアプリを見て、気に入ったものを後で使えるように保存できます。',
+    add: 'サイトを追加',
+    discover: 'おすすめのアプリ',
+  },
+  en: {
+    message: 'No saved sites yet. Browse recommended apps and save your picks for later.',
+    add: 'Add a site',
+    discover: 'Recommended apps',
+  },
+  zh: {
+    message: '尚未保存任何网站。你可以浏览推荐应用，将喜欢的应用保存起来，方便以后使用。',
+    add: '添加网站',
+    discover: '推荐应用',
+  },
 };
 
 export function AppGrid({
