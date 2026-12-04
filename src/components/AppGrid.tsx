@@ -18,6 +18,19 @@ const MOVE_THRESHOLD = 6;
 const FLIP_DURATION = 220;
 const DRAG_SCALE = 1.06;
 
+const moveLabels = {
+  ja: (title: string) => [`${title}を前に移動`, `${title}を後ろに移動`],
+  en: (title: string) => [`Move ${title} earlier`, `Move ${title} later`],
+  zh: (title: string) => [`将${title}向前移动`, `将${title}向后移动`],
+};
+
+function moveSite(current: Site[], fromIndex: number, targetIndex: number) {
+  const next = [...current];
+  const [movedSite] = next.splice(fromIndex, 1);
+  next.splice(targetIndex, 0, movedSite);
+  return next;
+}
+
 const emptyLabels = {
   ja: {
     message: '保存済みのサイトはありません。おすすめのアプリを見て、気に入ったものを後で使えるように保存できます。',
@@ -60,6 +73,7 @@ export function AppGrid({
     startRect: DOMRect;
   } | null>(null);
   const pendingFlipRects = useRef<Map<string, DOMRect> | null>(null);
+  const pendingFocus = useRef<HTMLButtonElement | null>(null);
   const orderRef = useRef<Site[]>(sites);
   // Tile that was just dropped; the FLIP pass animates it from its floating
   // position (still scaled) into its new slot.
@@ -110,6 +124,28 @@ export function AppGrid({
     });
   }, [order]);
 
+  useLayoutEffect(() => {
+    pendingFocus.current?.focus();
+    pendingFocus.current = null;
+  }, [order]);
+
+  const commitOrder = (next: Site[]) => {
+    orderRef.current = next;
+    setOrder(next);
+    onReorder(next);
+  };
+
+  const handleMove = (id: string, offset: number, button: HTMLButtonElement) => {
+    if (dragInfo.current) return;
+    const current = orderRef.current;
+    const fromIndex = current.findIndex((site) => site.id === id);
+    const targetIndex = fromIndex + offset;
+    if (fromIndex < 0 || targetIndex < 0 || targetIndex >= current.length) return;
+
+    pendingFocus.current = button;
+    commitOrder(moveSite(current, fromIndex, targetIndex));
+  };
+
   const setTileRef = (id: string) => (el: HTMLButtonElement | null) => {
     if (el) tileRefs.current.set(id, el);
     else tileRefs.current.delete(id);
@@ -153,10 +189,7 @@ export function AppGrid({
     });
 
     if (targetIndex === fromIndex) return null;
-    const next = [...current];
-    const [movedSite] = next.splice(fromIndex, 1);
-    next.splice(targetIndex, 0, movedSite);
-    return next;
+    return moveSite(current, fromIndex, targetIndex);
   };
 
   const handlePointerDown = (site: Site) => (event: PointerEvent) => {
@@ -219,9 +252,7 @@ export function AppGrid({
           el.style.transition = 'none';
           el.style.transform = '';
         }
-        orderRef.current = next;
-        setOrder(next);
-        onReorder(next);
+        commitOrder(next);
       } else if (el) {
         glideBack(el);
       }
@@ -274,22 +305,48 @@ export function AppGrid({
           </div>
         </div>
       )}
-      {order.map((site) => (
-        <AppTile
-          key={site.id}
-          site={site}
-          isEditMode={isEditMode}
-          className={draggingId === site.id ? 'dragging' : ''}
-          innerRef={setTileRef(site.id)}
-          onClick={handleTileClick(site)}
-          onRemove={isEditMode ? () => onRemove(site.id) : undefined}
-          draggable={isEditMode}
-          onPointerDown={handlePointerDown(site)}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-        />
-      ))}
+      {order.map((site, index) => {
+        const [earlier, later] = moveLabels[locale](site.title);
+        return (
+          <div class="app-grid-item" key={site.id}>
+            <AppTile
+              site={site}
+              isEditMode={isEditMode}
+              className={draggingId === site.id ? 'dragging' : ''}
+              innerRef={setTileRef(site.id)}
+              onClick={handleTileClick(site)}
+              onRemove={isEditMode ? () => onRemove(site.id) : undefined}
+              draggable={isEditMode}
+              onPointerDown={handlePointerDown(site)}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+            />
+            {isEditMode && (
+              <div class="app-move-actions" lang={locale}>
+                <button
+                  type="button"
+                  aria-label={earlier}
+                  title={earlier}
+                  aria-disabled={index === 0}
+                  onClick={(event) => handleMove(site.id, -1, event.currentTarget)}
+                >
+                  <span aria-hidden="true">←</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={later}
+                  title={later}
+                  aria-disabled={index === order.length - 1}
+                  onClick={(event) => handleMove(site.id, 1, event.currentTarget)}
+                >
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
 
       {isEditMode ? (
         <button

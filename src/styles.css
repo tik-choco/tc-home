@@ -1498,6 +1498,27 @@ button.ghost:hover {
   gap: 14px;
 }
 
+.app-grid-item {
+  min-width: 0;
+}
+
+.app-move-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.app-move-actions button {
+  min-width: 44px;
+  padding: 4px 10px;
+}
+
+.app-move-actions button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .app-tile {
   position: relative;
   display: grid;
