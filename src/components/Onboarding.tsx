@@ -101,6 +101,7 @@ type Props = {
 };
 
 export function Onboarding(props: Props) {
+  const locale = getLocale();
   const [step, setStep] = useState(0);
   const { recommended, isLoading } = useRecommendedApps();
 
@@ -115,7 +116,7 @@ export function Onboarding(props: Props) {
 
   return (
     <div class="ob-overlay">
-      <div class="ob-card" role="dialog" aria-modal="true" aria-label="TC Home の使い方">
+      <div class="ob-card" role="dialog" aria-modal="true" lang="ja" aria-label="TC Home の使い方">
         <button type="button" class="ob-close" onClick={props.onClose} aria-label="閉じる">
           ×
         </button>
@@ -261,8 +262,8 @@ export function Onboarding(props: Props) {
               </button>
             )}
             {step === 0 && (
-              <button type="button" class="ob-back" onClick={props.onDiscover}>
-                {discoverLabels[getLocale()]}
+              <button type="button" class="ob-back" lang={locale} onClick={props.onDiscover}>
+                {discoverLabels[locale]}
               </button>
             )}
             {step === 0 && (

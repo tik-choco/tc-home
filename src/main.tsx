@@ -1,7 +1,9 @@
 import { render } from 'preact';
 import { App } from './app';
+import { getLocale } from './utils/locale';
 import './styles.css';
 
+document.documentElement.lang = getLocale();
 render(<App />, document.getElementById('app') as HTMLElement);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
