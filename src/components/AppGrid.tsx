@@ -11,16 +11,17 @@ type Props = {
   onReorder: (newSites: Site[]) => void;
   onTileEdit: (site: Site, rect: DOMRect) => void;
   onAddClick: (rect: DOMRect) => void;
+  onDiscoverClick: () => void;
 };
 
 const MOVE_THRESHOLD = 6;
 const FLIP_DURATION = 220;
 const DRAG_SCALE = 1.06;
 
-const emptyMessages = {
-  ja: '保存済みのサイトはありません。「Edit」を選んで「+」でサイトを追加するか、「Discover」でおすすめアプリを探せます。',
-  en: 'No saved sites yet. Choose Edit, then + to add a site, or open Discover to browse recommended apps.',
-  zh: '尚未保存任何网站。选择 Edit 后点击 + 添加网站，或打开 Discover 浏览推荐应用。',
+const emptyLabels = {
+  ja: { message: '保存済みのサイトはありません。', add: 'サイトを追加', discover: 'アプリを探す' },
+  en: { message: 'No saved sites yet.', add: 'Add a site', discover: 'Discover' },
+  zh: { message: '尚未保存任何网站。', add: '添加网站', discover: '发现应用' },
 };
 
 export function AppGrid({
@@ -31,6 +32,7 @@ export function AppGrid({
   onReorder,
   onTileEdit,
   onAddClick,
+  onDiscoverClick,
 }: Props) {
   const [order, setOrder] = useState<Site[]>(sites);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -241,11 +243,24 @@ export function AppGrid({
   };
 
   const locale = getLocale();
+  const labels = emptyLabels[locale];
 
   return (
     <section class="app-grid">
       {order.length === 0 && (
-        <p class="subtle app-grid-empty" lang={locale}>{emptyMessages[locale]}</p>
+        <div class="app-grid-empty" lang={locale}>
+          <p class="subtle">{labels.message}</p>
+          <div class="app-grid-empty-actions">
+            <button
+              type="button"
+              class="primary"
+              onClick={(event) => onAddClick(event.currentTarget.getBoundingClientRect())}
+            >
+              {labels.add}
+            </button>
+            <button type="button" onClick={onDiscoverClick}>{labels.discover}</button>
+          </div>
+        </div>
       )}
       {order.map((site) => (
         <AppTile

@@ -1,5 +1,5 @@
 import { getLocale } from '../utils/locale';
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { AppTile } from './AppTile';
@@ -22,6 +22,9 @@ type Props = {
   onOpenSync: () => void;
   isSyncOpen: boolean;
   onAddRecommended: (site: Site) => void;
+  isDiscoverOpen: boolean;
+  onOpenDiscover: () => void;
+  onCloseDiscover: () => void;
 };
 
 export function SystemApps({
@@ -34,11 +37,13 @@ export function SystemApps({
   onOpenSync,
   isSyncOpen,
   onAddRecommended,
+  isDiscoverOpen,
+  onOpenDiscover,
+  onCloseDiscover,
 }: Props) {
   const locale = getLocale();
   const labels = toolbarLabels[locale];
   const { recommended } = useRecommendedApps();
-  const [showRecommended, setShowRecommended] = useState(false);
 
   const existingUrls = useMemo(
     () => new Set(sites.map((site) => normalizeUrlKey(site.url))),
@@ -68,9 +73,9 @@ export function SystemApps({
           <SystemIconTile
             icon="app"
             title={labels.discover}
-            onClick={() => setShowRecommended(true)}
-            className={`system-toolbar-btn ${showRecommended ? 'active' : ''}`}
-            active={showRecommended}
+            onClick={onOpenDiscover}
+            className={`system-toolbar-btn ${isDiscoverOpen ? 'active' : ''}`}
+            active={isDiscoverOpen}
           />
 
           <SystemIconTile
@@ -99,8 +104,8 @@ export function SystemApps({
       </div>
 
       <RecommendedPanel
-        open={showRecommended}
-        onClose={() => setShowRecommended(false)}
+        open={isDiscoverOpen}
+        onClose={onCloseDiscover}
         allApps={recommended}
         existingUrls={existingUrls}
         onAdd={onAddRecommended}

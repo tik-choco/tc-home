@@ -41,6 +41,7 @@ export function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [popupStyle, setPopupStyle] = useState<Record<string, string | number> | null>(null);
+  const [isDiscoverOpen, setIsDiscoverOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSyncOpen, setIsSyncOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
@@ -135,15 +136,6 @@ export function App() {
   };
 
   useEffect(() => {
-    if (!isEditMode) {
-      setEditingId(null);
-      setIsCreating(false);
-      setInput('');
-      setTitleInput('');
-      setMessage('');
-      return;
-    }
-
     if (isCreating) {
       setEditingId(null);
       setInput('');
@@ -163,7 +155,7 @@ export function App() {
     setMessage('');
     setInput('');
     setTitleInput('');
-  }, [isEditMode, editingId, isCreating, sites]);
+  }, [editingId, isCreating, sites]);
 
   useEffect(() => {
     if (syncStatus === 'connected' && hasRemoteStateDiff && !acceptRemoteState) {
@@ -244,10 +236,14 @@ export function App() {
     setIsSyncOpen(true);
   };
 
+  const handleOpenDiscover = () => {
+    setIsDiscoverOpen(true);
+  };
+
   return (
     <main class="shell">
       <AddPanel
-        open={isEditMode && (isCreating || Boolean(editingId))}
+        open={isCreating || Boolean(editingId)}
         style={popupStyle}
         url={input}
         title={titleInput}
@@ -267,12 +263,18 @@ export function App() {
         apps={systemApps}
         sites={sites}
         isEditMode={isEditMode}
-        onToggleEdit={() => setIsEditMode((prev) => !prev)}
+        onToggleEdit={() => {
+          if (isEditMode) handleCloseAddPanel();
+          setIsEditMode(!isEditMode);
+        }}
         onOpen={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenSync={handleOpenSync}
         isSyncOpen={isSyncOpen}
         onAddRecommended={addRecommendedSite}
+        isDiscoverOpen={isDiscoverOpen}
+        onOpenDiscover={handleOpenDiscover}
+        onCloseDiscover={() => setIsDiscoverOpen(false)}
       />
 
       <AppGrid
@@ -283,6 +285,7 @@ export function App() {
         onReorder={replaceSites}
         onTileEdit={handleTileEdit}
         onAddClick={handleAddClick}
+        onDiscoverClick={handleOpenDiscover}
       />
 
       <SettingsPanel

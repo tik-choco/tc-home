@@ -1684,6 +1684,13 @@ button.danger:active {
   padding: 24px 0;
 }
 
+.app-grid-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .app-remove:hover {
   opacity: 1;
   transform: scale(1.05);
