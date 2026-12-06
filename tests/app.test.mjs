@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
-import { byClass, byLabel, find, installFakeDom } from './helpers/fakeDom.mjs';
+import { FakeEvent, byClass, byLabel, find, installFakeDom } from './helpers/fakeDom.mjs';
+import { MISTL_URL } from '../src/utils/mistl.ts';
 
 // The fake browser must exist before the app is loaded.
 const env = installFakeDom();
@@ -81,6 +82,49 @@ test('an empty start page points to the recommended apps', async () => {
   const browse = find(empty, (el) => el.localName === 'button' && el.textContent === 'Recommended apps');
   await act(() => browse.click());
   assert.equal(discoverBackdrop().hasClass('open'), true);
+});
+
+test('the first-run recommendations lead with MISTL even before it is in the registry', async () => {
+  await launch({ firstVisit: true, catalog: [
+    { ...note, description: { en: 'Write and organize notes', ja: 'ノートを書いて整理する' } },
+    { ...draw, title: 'TC Note' },
+  ] });
+
+  const start = find(container, (el) => el.localName === 'button' && el.textContent === 'はじめる');
+  await act(() => start.click());
+
+  const list = byClass(container, 'ob-browse-list')[0];
+  const intro = list.firstChild;
+  assert.ok(intro.hasClass('mistl-intro'));
+  assert.match(intro.textContent, /personal cloud.*TC apps can use its AI and storage/);
+  assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), MISTL_URL);
+  assert.deepEqual(byClass(list, 'browse-description').map((el) => el.textContent), ['Write and organize notes']);
+});
+
+test('Discover leads with one MISTL entry and uses the registry link even when searching by its purpose', async () => {
+  const mistl = { id: 'mistl', url: 'https://mistl.example.org/', title: 'MISTL', addedAt: 1 };
+  await launch({ catalog: [
+    { ...note, description: 'Write and organize notes' },
+    { ...draw, title: 'MistLib' },
+    mistl,
+  ] });
+  await act(() => byLabel(container, 'Discover').click());
+
+  const discover = discoverBackdrop();
+  const list = byClass(discover, 'browse-list')[0];
+  const intro = list.firstChild;
+  assert.ok(intro.hasClass('mistl-intro'));
+  assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), mistl.url);
+  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['Note', 'MistLib']);
+  assert.deepEqual(byClass(list, 'browse-description').map((el) => el.textContent), ['Write and organize notes']);
+
+  const search = find(discover, (el) => el.getAttribute('placeholder') === 'Search apps…');
+  await act(() => {
+    search.value = 'personal cloud';
+    search.dispatchEvent(new FakeEvent('input'));
+  });
+  assert.equal(list.childNodes.length, 1);
+  assert.equal(find(list, (el) => el.localName === 'a').getAttribute('href'), mistl.url);
 });
 
 test('choosing an app opens its own address in a new tab', async () => {

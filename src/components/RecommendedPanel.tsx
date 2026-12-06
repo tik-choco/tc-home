@@ -3,6 +3,8 @@ import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { getLocale } from '../utils/locale';
 import { filterRecommendedApps, listCategories } from '../utils/recommended';
+import { splitMistl } from '../utils/mistl';
+import { MistlIntro, mistlSearchText } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
@@ -30,10 +32,14 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
   }, [open]);
 
   const categories = useMemo(() => listCategories(recommended), [recommended]);
-  const filtered = useMemo(() => {
-    const sorted = [...recommended].sort((a, b) => b.addedAt - a.addedAt);
-    return filterRecommendedApps(sorted, query, category);
-  }, [recommended, query, category]);
+  const { mistl, rest } = useMemo(
+    () => splitMistl([...recommended].sort((a, b) => b.addedAt - a.addedAt)),
+    [recommended],
+  );
+  const filtered = useMemo(() => filterRecommendedApps(rest, query, category), [rest, query, category]);
+  const showIntro = (!category && mistlSearchText(locale).includes(query.trim().toLowerCase()))
+    || (mistl !== undefined && filterRecommendedApps([mistl], query, category).length > 0);
+  const registryCount = filtered.length + (mistl && showIntro ? 1 : 0);
 
   return (
     <div class={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
@@ -43,7 +49,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
             <h2>Discover</h2>
             {status === 'ready' && (
               <p class="subtle">
-                {filtered.length} app{filtered.length === 1 ? '' : 's'} in the registry
+                {registryCount} app{registryCount === 1 ? '' : 's'} in the registry
               </p>
             )}
           </div>
@@ -81,6 +87,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
         )}
 
         <div class="browse-list">
+          {showIntro && <MistlIntro app={mistl} />}
           {status === 'loading' ? (
             <p class="subtle recommend-empty" role="status" lang={locale}>{labels.loading}</p>
           ) : status === 'error' ? (
@@ -88,7 +95,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
               <p class="subtle" role="alert">{labels.error}</p>
               <button type="button" class="browse-add" onClick={retry}>{labels.retry}</button>
             </div>
-          ) : filtered.length === 0 ? (
+          ) : filtered.length === 0 && !showIntro ? (
             <p class="subtle recommend-empty">
               {query ? `“${query}” に一致するアプリはありません。` : 'アプリが見つかりません。'}
             </p>

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
+import { splitMistl } from '../utils/mistl';
+import { MistlIntro } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
@@ -114,8 +116,8 @@ export function Onboarding(props: Props) {
     () => new Set(props.sites.map((site) => normalizeUrlKey(site.url))),
     [props.sites],
   );
-  const sortedRecommended = useMemo(
-    () => [...recommended].sort((a, b) => b.addedAt - a.addedAt),
+  const { mistl, rest: sortedRecommended } = useMemo(
+    () => splitMistl([...recommended].sort((a, b) => b.addedAt - a.addedAt)),
     [recommended],
   );
 
@@ -151,6 +153,7 @@ export function Onboarding(props: Props) {
               おすすめアプリの一覧から、気になるものを Add でホーム画面に追加できます。あとからいつでも追加・削除できます。
             </p>
             <div class="browse-list ob-browse-list">
+              <MistlIntro app={mistl} />
               {status === 'loading' ? (
                 <p class="subtle recommend-empty">読み込み中…</p>
               ) : status === 'error' ? (
@@ -158,7 +161,7 @@ export function Onboarding(props: Props) {
                   <p class="subtle" role="alert">{labels.error}</p>
                   <button type="button" class="ob-back" onClick={retry}>{labels.retry}</button>
                 </div>
-              ) : sortedRecommended.length === 0 ? (
+              ) : recommended.length === 0 ? (
                 <p class="subtle recommend-empty" lang={locale}>{labels.empty}</p>
               ) : (
                 sortedRecommended.map((site) => {
