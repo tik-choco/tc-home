@@ -7,6 +7,9 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { FakeEvent, byClass, byLabel, find, installFakeDom } from './helpers/fakeDom.mjs';
 import { MISTL_URL } from '../src/utils/mistl.ts';
+import { BUILT_IN_APPS } from '../src/utils/recommended.ts';
+
+const guild = BUILT_IN_APPS.find((app) => app.title === 'TC Guild');
 
 // The fake browser must exist before the app is loaded.
 const env = installFakeDom();
@@ -98,7 +101,10 @@ test('the first-run recommendations lead with MISTL even before it is in the reg
   assert.ok(intro.hasClass('mistl-intro'));
   assert.match(intro.textContent, /personal cloud.*TC apps can use its AI and storage/);
   assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), MISTL_URL);
-  assert.deepEqual(byClass(list, 'browse-description').map((el) => el.textContent), ['Write and organize notes']);
+  assert.deepEqual(
+    byClass(list, 'browse-description').map((el) => el.textContent),
+    [guild.description.en, 'Write and organize notes'],
+  );
 });
 
 test('Discover leads with one MISTL entry and uses the registry link even when searching by its purpose', async () => {
@@ -115,8 +121,11 @@ test('Discover leads with one MISTL entry and uses the registry link even when s
   const intro = list.firstChild;
   assert.ok(intro.hasClass('mistl-intro'));
   assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), mistl.url);
-  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['Note', 'MistLib']);
-  assert.deepEqual(byClass(list, 'browse-description').map((el) => el.textContent), ['Write and organize notes']);
+  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['TC Guild', 'Note', 'MistLib']);
+  assert.deepEqual(
+    byClass(list, 'browse-description').map((el) => el.textContent),
+    [guild.description.en, 'Write and organize notes'],
+  );
 
   const search = find(discover, (el) => el.getAttribute('placeholder') === 'Search apps…');
   await act(() => {
@@ -125,6 +134,36 @@ test('Discover leads with one MISTL entry and uses the registry link even when s
   });
   assert.equal(list.childNodes.length, 1);
   assert.equal(find(list, (el) => el.localName === 'a').getAttribute('href'), mistl.url);
+});
+
+for (const [name, catalog] of [
+  ['without a registry entry', [note]],
+  ['with a registry entry', [note, { id: 'g', url: 'https://app.tik-choco.com/guild', title: 'TC Guild', addedAt: 3 }]],
+]) {
+  test(`Discover lists TC Guild once ${name}, and it can be added and opened`, async () => {
+    await launch({ catalog });
+    await act(() => byLabel(container, 'Discover').click());
+    const list = byClass(discoverBackdrop(), 'browse-list')[0];
+    assert.ok(list.firstChild.hasClass('mistl-intro'));
+    const rows = byClass(list, 'browse-row').filter((row) => byClass(row, 'browse-meta')[0].firstChild.textContent === 'TC Guild');
+    assert.equal(rows.length, 1);
+    assert.equal(byClass(rows[0], 'browse-description')[0].textContent, guild.description.en);
+
+    await act(() => byLabel(container, 'TC Guild を追加').click());
+    assert.ok(byLabel(container, 'TC Guild (追加済み)'), 'shown as added');
+    await act(() => tileFor('TC Guild').click());
+    assert.equal(env.opened.length, 1);
+    assert.match(env.opened[0][0], /^https:\/\/app\.tik-choco\.com\/guild\/?$/);
+  });
+}
+
+test('a failed registry request shows the error without TC Guild', async () => {
+  await launch({ catalog: { apps: [] } });
+  await act(() => byLabel(container, 'Discover').click());
+  const list = byClass(discoverBackdrop(), 'browse-list')[0];
+  assert.ok(list.firstChild.hasClass('mistl-intro'));
+  assert.ok(find(list, (el) => el.getAttribute('role') === 'alert'));
+  assert.equal(byClass(list, 'browse-row').length, 0);
 });
 
 test('choosing an app opens its own address in a new tab', async () => {

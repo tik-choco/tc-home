@@ -1,4 +1,4 @@
-import type { Site } from './site';
+import { normalizeUrlKey, type Site } from './site';
 
 const LOCALES = ['en', 'ja', 'zh'] as const;
 type Locale = (typeof LOCALES)[number];
@@ -80,6 +80,39 @@ function parseApp(value: unknown): RecommendedApp | null {
 export function parseRecommendedApps(data: unknown): RecommendedApp[] {
   if (!Array.isArray(data)) throw new Error('Invalid recommendations catalog');
   return data.map(parseApp).filter((app) => app !== null);
+}
+
+// Apps listed even before the registry has them. A registry entry with the
+// same address replaces the built-in one, keeping its text for any language
+// the registry does not describe.
+export const BUILT_IN_APPS: RecommendedApp[] = [
+  {
+    id: 'tc-guild',
+    url: 'https://app.tik-choco.com/guild/',
+    title: 'TC Guild',
+    hostname: 'app.tik-choco.com',
+    addedAt: Date.UTC(2026, 11, 7),
+    description: {
+      en: 'A peer-to-peer marketplace for AI model providers and users: find a listing, sign a contract, and connect to the model.',
+      ja: 'AI モデルの提供者と利用者をつなぐ P2P マーケット。出品を探して契約し、そのモデルに接続できます。',
+      zh: '连接 AI 模型提供者与使用者的 P2P 市场：查找上架的模型，签订合约后即可连接使用。',
+    },
+  },
+];
+
+export function withBuiltInApps(apps: RecommendedApp[], builtIn = BUILT_IN_APPS): RecommendedApp[] {
+  const byUrl = new Map(builtIn.map((app) => [normalizeUrlKey(app.url), app]));
+  const listed = apps.map((app) => {
+    const key = normalizeUrlKey(app.url);
+    const own = byUrl.get(key);
+    if (!own) return app;
+    byUrl.delete(key);
+    const { description } = app;
+    if (typeof description === 'string') return app;
+    if (typeof own.description === 'string') return description ? app : { ...app, description: own.description };
+    return { ...app, description: { ...own.description, ...description } };
+  });
+  return [...listed, ...byUrl.values()];
 }
 
 // `fallback` is the app's built-in text, preferred over another language.

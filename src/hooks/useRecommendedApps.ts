@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { parseRecommendedApps, type RecommendedApp } from '../utils/recommended';
+import { parseRecommendedApps, withBuiltInApps, type RecommendedApp } from '../utils/recommended';
 
 const RECOMMENDED_URL = 'https://raw.githubusercontent.com/tik-choco/tc-registry/main/apps.json';
 
@@ -17,7 +17,7 @@ export function useRecommendedApps() {
       })
       .then((data: unknown) => {
         if (canceled) return;
-        setRecommended(parseRecommendedApps(data));
+        setRecommended(withBuiltInApps(parseRecommendedApps(data)));
         setStatus('ready');
       })
       .catch(() => {
