@@ -331,6 +331,10 @@ export function App() {
         onResetBackground={resetBackground}
         onTileStyleChange={setTileStyle}
         onAccentColorChange={setAccentColor}
+        sites={sites}
+        settings={settings}
+        onReplaceSites={replaceSites}
+        onReplaceSettings={replaceSettings}
       />
 
       <DiffConfirmPanel

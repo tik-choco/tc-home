@@ -1,4 +1,8 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
+import { buildHomeExport, homeExportFilename, parseHomeExport } from '../utils/homeExport';
+import type { Settings } from '../utils/settings';
+import type { Site } from '../utils/site';
 import { storage_add } from '@tik-choco/mistlib-web';
 import { getMistNode } from '../utils/mist';
 import { requestOnboarding } from '../lib/onboarding';
@@ -18,6 +22,67 @@ type Props = {
   onUploadBackground: (url: string) => void;
   onTileStyleChange: (next: TileStyle) => void;
   onAccentColorChange: (next: string) => void;
+  sites: Site[];
+  settings: Settings;
+  onReplaceSites: (next: Site[]) => void;
+  onReplaceSettings: (next: Settings) => void;
+};
+
+const transferLabels = {
+  ja: {
+    title: 'データの書き出し / 読み込み',
+    hint: 'ショートカット（並び順を含む）と設定を JSON ファイルに保存し、別の場所で読み込めます。',
+    export: '書き出す',
+    import: '読み込む',
+    confirm: (count: number, current: number) =>
+      `ファイルのショートカット ${count} 件で、現在の ${current} 件を置き換えます。設定も上書きされます。よろしいですか？`,
+    exported: '書き出しました。',
+    imported: (count: number) => `${count} 件のショートカットと設定を読み込みました。`,
+    mist: '背景画像は P2P ストレージを参照しています。画像そのものはファイルに含まれないため、別の環境では表示されないことがあります。',
+    errors: {
+      'invalid-json': 'JSON として読み取れないファイルです。',
+      'wrong-format': 'TC Home の書き出しファイルではありません。',
+      'unsupported-version': 'このファイルの形式のバージョンには対応していません。',
+      'no-data': '読み込めるデータがありません。',
+      read: 'ファイルを読み込めませんでした。',
+    },
+  },
+  en: {
+    title: 'Export / import data',
+    hint: 'Save your shortcuts (including their order) and settings to a JSON file, then import it elsewhere.',
+    export: 'Export',
+    import: 'Import',
+    confirm: (count: number, current: number) =>
+      `Replace your current shortcuts (${current}) with the ones in this file (${count})? Settings will be overwritten too.`,
+    exported: 'Exported.',
+    imported: (count: number) => `Imported settings and shortcuts (${count}).`,
+    mist: 'The background refers to P2P storage. The image itself is not in the file, so it may not appear elsewhere.',
+    errors: {
+      'invalid-json': 'This file is not valid JSON.',
+      'wrong-format': 'This is not a TC Home export file.',
+      'unsupported-version': 'This export file version is not supported.',
+      'no-data': 'There is no data to import.',
+      read: 'Could not read the file.',
+    },
+  },
+  zh: {
+    title: '导出 / 导入数据',
+    hint: '将快捷方式（含排列顺序）和设置保存为 JSON 文件，可在其他地方导入。',
+    export: '导出',
+    import: '导入',
+    confirm: (count: number, current: number) =>
+      `要用文件中的 ${count} 个快捷方式替换当前的 ${current} 个吗？设置也会被覆盖。`,
+    exported: '已导出。',
+    imported: (count: number) => `已导入 ${count} 个快捷方式和设置。`,
+    mist: '背景图片引用的是 P2P 存储。文件中不包含图片本身，在其他环境中可能无法显示。',
+    errors: {
+      'invalid-json': '该文件不是有效的 JSON。',
+      'wrong-format': '这不是 TC Home 的导出文件。',
+      'unsupported-version': '不支持此导出文件的版本。',
+      'no-data': '没有可导入的数据。',
+      read: '无法读取文件。',
+    },
+  },
 };
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
@@ -88,8 +153,67 @@ export function SettingsPanel({
   onUploadBackground,
   onTileStyleChange,
   onAccentColorChange,
+  sites,
+  settings,
+  onReplaceSites,
+  onReplaceSettings,
 }: Props) {
   const locale = getLocale();
+  const transfer = transferLabels[locale];
+  const importInput = useRef<HTMLInputElement>(null);
+  const [transferMessage, setTransferMessage] = useState('');
+
+  useEffect(() => {
+    if (!open) setTransferMessage('');
+  }, [open]);
+
+  const handleExport = () => {
+    const now = Date.now();
+    const data = buildHomeExport(sites, settings, now);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = homeExportFilename(now);
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    // Revoking in the same task can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTransferMessage(
+      settings.backgroundUrl.startsWith('mist:') ? `${transfer.exported} ${transfer.mist}` : transfer.exported,
+    );
+  };
+
+  const handleImport = async (event: Event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    setTransferMessage('');
+
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setTransferMessage(transfer.errors.read);
+      return;
+    } finally {
+      // Lets the same file be picked again.
+      input.value = '';
+    }
+
+    const result = parseHomeExport(text);
+    if (!result.ok) {
+      setTransferMessage(transfer.errors[result.error]);
+      return;
+    }
+    if (!window.confirm(transfer.confirm(result.sites.length, sites.length))) return;
+
+    onReplaceSites(result.sites);
+    onReplaceSettings(result.settings);
+    const done = transfer.imported(result.sites.length);
+    setTransferMessage(result.warnings.includes('mist-background') ? `${done} ${transfer.mist}` : done);
+  };
+
   const handleFileChange = async (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -223,6 +347,30 @@ export function SettingsPanel({
               </button>
             </div>
           ) : null}
+        </div>
+
+        <div class="settings-section" lang={locale}>
+          <div class="settings-row">
+            <span class="settings-label">{transfer.title}</span>
+            <p class="subtle">{transfer.hint}</p>
+            <div class="sync-actions">
+              <button type="button" onClick={handleExport}>
+                {transfer.export}
+              </button>
+              <button type="button" onClick={() => importInput.current?.click()}>
+                {transfer.import}
+              </button>
+            </div>
+            <input
+              ref={importInput}
+              type="file"
+              accept=".json,application/json"
+              aria-label={transfer.import}
+              hidden
+              onChange={handleImport}
+            />
+            <p class="subtle" role="status">{transferMessage}</p>
+          </div>
         </div>
 
         <div class="settings-section">

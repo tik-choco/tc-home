@@ -1,0 +1,21 @@
+# HOME export file (format `tc-home-export`, version 1)
+
+TC Home can save the personal HOME data to a JSON file and load it back from **Settings → Export / import data**. Reading and writing the file never touches the network or P2P, so it works offline. Its purpose is to move data between origins (for example, from TC Home to GDM World) without reading another origin's storage.
+
+```json
+{
+  "format": "tc-home-export",
+  "version": 1,
+  "exportedAt": 1765411200000,
+  "sites": [
+    { "id": "a", "url": "https://example.org/", "title": "Example", "hostname": "example.org", "addedAt": 1 }
+  ],
+  "settings": { "theme": "dark", "backgroundUrl": "", "tileStyle": "standard", "accentColor": "" }
+}
+```
+
+- `sites` uses the same shape as the `tc-home-sites` key. Array order is the tile order.
+- `settings` uses the same shape as the `tc-home-settings` key. Readers must also accept the legacy `darkMode: boolean` field. In TC Home, `migrateSettings` (`src/utils/settings.ts`) handles that.
+- When `backgroundUrl` starts with `mist:`, it is a reference into P2P storage and the image itself is not in the file. The importing side may be unable to show it.
+- Rules for readers, as in `parseHomeExport` (`src/utils/homeExport.ts`): reject a different `format` or `version`. Ignore unknown fields. Drop sites that are not http(s). Remove duplicate URLs and keep the first. Give a new id to a site whose id is missing or repeated. Reject a file that is missing `sites` or `settings`, so it cannot wipe existing data.
+- In TC Home, an import replaces the existing data only after the user confirms. The storage keys (`tc-home-sites`, `tc-home-settings`) and the P2P sync protocol are unchanged.

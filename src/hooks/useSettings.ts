@@ -2,51 +2,13 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { storage_get } from '@tik-choco/mistlib-web';
 import { readDeviceId } from '../utils/device';
 
-export type ThemeMode = 'light' | 'dark' | 'auto';
-
-export type TileStyle = 'standard' | 'frosted';
-
-export type Settings = {
-  theme: ThemeMode;
-  backgroundUrl: string;
-  tileStyle: TileStyle;
-  accentColor: string;
-};
-
-const STORAGE_KEY = 'tc-home-settings';
-
-const defaultSettings: Settings = {
-  theme: 'auto',
-  backgroundUrl: '',
-  tileStyle: 'standard',
-  accentColor: '',
-};
-
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-
-// Reads settings written by an older build (a plain `darkMode: boolean`
-// instead of the light/dark/auto `theme` field) and carries the user's
-// existing explicit choice forward so upgrading doesn't flip anyone's theme.
-function migrateSettings(raw: unknown): Settings {
-  if (!raw || typeof raw !== 'object') return defaultSettings;
-  const value = raw as Record<string, unknown>;
-  const backgroundUrl = typeof value.backgroundUrl === 'string' ? value.backgroundUrl : '';
-  const tileStyle: TileStyle =
-    value.tileStyle === 'standard' || value.tileStyle === 'frosted' ? value.tileStyle : 'standard';
-  const accentColor =
-    typeof value.accentColor === 'string' && HEX_COLOR_RE.test(value.accentColor) ? value.accentColor : '';
-
-  if (value.theme === 'light' || value.theme === 'dark' || value.theme === 'auto') {
-    return { theme: value.theme, backgroundUrl, tileStyle, accentColor };
-  }
-  if (typeof value.darkMode === 'boolean') {
-    return { theme: value.darkMode ? 'dark' : 'light', backgroundUrl, tileStyle, accentColor };
-  }
-  return { ...defaultSettings, backgroundUrl, tileStyle, accentColor };
-}
-
+import { defaultSettings, migrateSettings, type Settings, type ThemeMode, type TileStyle } from '../utils/settings';
 import { getMistNode } from '../utils/mist';
 import { applyAccent } from '../utils/accent';
+
+export type { Settings, ThemeMode, TileStyle };
+
+const STORAGE_KEY = 'tc-home-settings';
 
 export function useSettings() {
   const [settings, setSettings] = useState<Settings>(() => {
