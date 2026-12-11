@@ -9,9 +9,13 @@ import {
   filterRecommendedApps,
   listCategories,
   parseRecommendedApps,
+  firstRunOf,
+  listPurposes,
   toSite,
+  withAppGuides,
   withBuiltInApps,
 } from '../src/utils/recommended.ts';
+import { findAppGuide } from '../src/utils/appGuide.ts';
 
 const legacy = {
   id: 'a',
@@ -60,14 +64,14 @@ async function load(t, body) {
 test('loads entries without metadata unchanged', async (t) => {
   const { status, recommended } = await load(t, [legacy]);
   assert.equal(status, 'ready');
-  assert.deepEqual(recommended, [legacy, ...BUILT_IN_APPS]);
+  assert.deepEqual(recommended, [legacy, ...withAppGuides(BUILT_IN_APPS)]);
   assert.equal(describeApp(recommended[0], 'en'), undefined);
   assert.deepEqual(listCategories(recommended), []);
 });
 
 test('loads optional metadata', async (t) => {
   const { recommended } = await load(t, [{ ...legacy, ...metadata }]);
-  assert.deepEqual(recommended, [{ ...legacy, ...metadata }, ...BUILT_IN_APPS]);
+  assert.deepEqual(recommended, [{ ...legacy, ...metadata }, ...withAppGuides(BUILT_IN_APPS)]);
 });
 
 test('ignores unknown fields, wrong types, and unusable entries', async (t) => {
@@ -87,7 +91,7 @@ test('ignores unknown fields, wrong types, and unusable entries', async (t) => {
   assert.deepEqual(recommended, [
     legacy,
     { ...legacy, id: 'b', description: { zh: '笔记' }, categories: ['tools'] },
-    ...BUILT_IN_APPS,
+    ...withAppGuides(BUILT_IN_APPS),
   ]);
 });
 
@@ -148,4 +152,67 @@ test('filters by purpose and category', () => {
 
 test('saves a recommended app without its metadata', () => {
   assert.deepEqual(toSite({ ...legacy, ...metadata }, 'new', 5), { ...legacy, id: 'new', addedAt: 5 });
+});
+
+test('every app the registry lists gets a purpose, a first step and its AI need', () => {
+  const registry = [
+    'https://tik-choco.github.io/tc-website/', 'https://github.com/tik-choco-lab/mistlib',
+    'https://tik-choco.github.io/tc-pdf-viewer/', 'https://booth.pm/ja/items/1764954',
+    'https://tik-choco.github.io/tc-storage/', 'https://tik-choco.github.io/tc-note/',
+    'https://tik-choco.github.io/tc-translate/', 'https://tik-choco.github.io/tc-vrm-viewer/',
+    'https://tik-choco.github.io/tc-travel/', 'https://tik-choco.github.io/tc-chat/',
+    'https://tik-choco.github.io/tc-space/', 'https://tik-choco.github.io/tc-town/',
+    'https://tik-choco.github.io/tc-news/', 'https://tik-choco.github.io/tc-books/',
+    'https://tik-choco.github.io/tc-presenter/', 'https://tik-choco.github.io/tc-lingo/',
+    'https://tik-choco.github.io/tc-papers/', 'https://tik-choco.github.io/tc-meeting/',
+    'https://app.tik-choco.com/guild/',
+  ].map((url, index) => ({ id: String(index), url, title: url, hostname: 'example.test', addedAt: index }));
+
+  for (const app of withAppGuides(withBuiltInApps(registry))) {
+    assert.ok(app.purposes?.length, `${app.url} purposes`);
+    assert.ok(['none', 'optional', 'required'].includes(app.ai), `${app.url} ai`);
+    for (const locale of ['en', 'ja', 'zh']) {
+      assert.ok(describeApp(app, locale), `${app.url} ${locale} description`);
+      assert.ok(firstRunOf(app, locale), `${app.url} ${locale} first step`);
+    }
+  }
+});
+
+test('registry metadata wins over the built-in guide', () => {
+  const url = 'https://tik-choco.github.io/tc-papers';
+  const guide = findAppGuide(url);
+  const [plain] = withAppGuides([{ ...legacy, url }]);
+  assert.equal(plain.ai, guide.ai);
+  assert.deepEqual(plain.purposes, guide.purposes);
+
+  const [own] = withAppGuides([{ ...legacy, url, ai: 'none', purposes: ['play'], description: { en: 'Own text' } }]);
+  assert.equal(own.ai, 'none');
+  assert.deepEqual(own.purposes, ['play']);
+  assert.equal(describeApp(own, 'en'), 'Own text');
+  assert.equal(describeApp(own, 'ja'), guide.description.ja);
+
+  assert.deepEqual(withAppGuides([legacy]), [legacy]);
+});
+
+test('reads purposes, first steps and AI need from the registry', () => {
+  const [app] = parseRecommendedApps([{
+    ...legacy,
+    purposes: ['Learning', 'unknown', 'learning'],
+    ai: 'optional',
+    firstRun: { en: 'Open the sample', fr: 'ignored' },
+  }]);
+  assert.deepEqual(app.purposes, ['learning']);
+  assert.equal(app.ai, 'optional');
+  assert.deepEqual(app.firstRun, { en: 'Open the sample' });
+  assert.equal(parseRecommendedApps([{ ...legacy, ai: 'maybe' }])[0].ai, undefined);
+});
+
+test('filters by purpose and lists purposes in display order', () => {
+  const apps = [
+    { ...legacy, purposes: ['play', 'learning'] },
+    { ...legacy, id: 'b', purposes: ['research'], firstRun: { en: 'Try the sample paper' } },
+  ];
+  assert.deepEqual(listPurposes(apps), ['research', 'learning', 'play']);
+  assert.deepEqual(filterRecommendedApps(apps, '', null, 'research').map((app) => app.id), ['b']);
+  assert.deepEqual(filterRecommendedApps(apps, 'sample paper', null).map((app) => app.id), ['b']);
 });

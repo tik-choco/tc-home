@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { getLocale } from '../utils/locale';
-import { filterRecommendedApps, listCategories } from '../utils/recommended';
+import type { Purpose } from '../utils/appGuide';
+import { filterRecommendedApps, listCategories, listPurposes } from '../utils/recommended';
 import { splitMistl } from '../utils/mistl';
+import { AddAppButton } from './AddAppButton';
 import { MistlIntro, mistlSearchText } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { recommendationLabels } from './recommendationLabels';
@@ -24,36 +26,38 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
   const [query, setQuery] = useState('');
 
   const [category, setCategory] = useState<string | null>(null);
+  const [purpose, setPurpose] = useState<Purpose | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setQuery('');
     setCategory(null);
+    setPurpose(null);
   }, [open]);
 
   const categories = useMemo(() => listCategories(recommended), [recommended]);
+  const purposes = useMemo(() => listPurposes(recommended), [recommended]);
   const { mistl, rest } = useMemo(
     () => splitMistl([...recommended].sort((a, b) => b.addedAt - a.addedAt)),
     [recommended],
   );
-  const filtered = useMemo(() => filterRecommendedApps(rest, query, category), [rest, query, category]);
-  const showIntro = (!category && mistlSearchText(locale).includes(query.trim().toLowerCase()))
-    || (mistl !== undefined && filterRecommendedApps([mistl], query, category).length > 0);
+  const filtered = useMemo(
+    () => filterRecommendedApps(rest, query, category, purpose),
+    [rest, query, category, purpose],
+  );
+  const showIntro = (!category && !purpose && mistlSearchText(locale).includes(query.trim().toLowerCase()))
+    || (mistl !== undefined && filterRecommendedApps([mistl], query, category, purpose).length > 0);
   const registryCount = filtered.length + (mistl && showIntro ? 1 : 0);
 
   return (
     <div class={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
       <div class="modal-card browse-open" onClick={(event) => event.stopPropagation()}>
         <div class="settings-header">
-          <div>
-            <h2>Discover</h2>
-            {status === 'ready' && (
-              <p class="subtle">
-                {registryCount} app{registryCount === 1 ? '' : 's'} in the registry
-              </p>
-            )}
+          <div lang={locale}>
+            <h2>{labels.title}</h2>
+            {status === 'ready' && <p class="subtle">{labels.count(registryCount)}</p>}
           </div>
-          <button type="button" class="settings-close" onClick={onClose} aria-label="Close">
+          <button type="button" class="settings-close" onClick={onClose} aria-label={labels.close} lang={locale}>
             ×
           </button>
         </div>
@@ -65,11 +69,28 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
           </svg>
           <input
             type="text"
-            placeholder="Search apps…"
+            placeholder={labels.search}
+            aria-label={labels.search}
+            lang={locale}
             value={query}
             onInput={(event) => setQuery((event.currentTarget as HTMLInputElement).value)}
           />
         </div>
+
+        {status === 'ready' && purposes.length > 0 && (
+          <div class="browse-categories browse-purposes" role="group" lang={locale} aria-label={labels.purposes}>
+            {[null, ...purposes].map((item) => (
+              <button
+                key={item ?? ''}
+                type="button"
+                aria-pressed={purpose === item}
+                onClick={() => setPurpose(item)}
+              >
+                {item ? labels.purpose[item] : labels.all}
+              </button>
+            ))}
+          </div>
+        )}
 
         {status === 'ready' && categories.length > 0 && (
           <div class="browse-categories" role="group" lang={locale} aria-label={labels.categories}>
@@ -96,8 +117,8 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
               <button type="button" class="browse-add" onClick={retry}>{labels.retry}</button>
             </div>
           ) : filtered.length === 0 && !showIntro ? (
-            <p class="subtle recommend-empty">
-              {query ? `“${query}” に一致するアプリはありません。` : 'アプリが見つかりません。'}
+            <p class="subtle recommend-empty" lang={locale}>
+              {query ? labels.noMatch(query) : labels.noApps}
             </p>
           ) : (
             filtered.map((site) => {
@@ -112,30 +133,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
                     />
                   </div>
                   <RecommendedAppMeta site={site} />
-                  <button
-                    type="button"
-                    class={`browse-add ${added ? 'is-added' : ''}`}
-                    disabled={added}
-                    aria-label={added ? `${site.title} (追加済み)` : `${site.title} を追加`}
-                    onClick={() => onAdd(site)}
-                  >
-                    {added ? (
-                      <>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        Added
-                      </>
-                    ) : (
-                      <>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                          <line x1="12" y1="5" x2="12" y2="19" />
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        Add
-                      </>
-                    )}
-                  </button>
+                  <AddAppButton title={site.title} added={added} onAdd={() => onAdd(site)} />
                 </div>
               );
             })

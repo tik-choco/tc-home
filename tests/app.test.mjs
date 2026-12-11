@@ -149,8 +149,8 @@ for (const [name, catalog] of [
     assert.equal(rows.length, 1);
     assert.equal(byClass(rows[0], 'browse-description')[0].textContent, guild.description.en);
 
-    await act(() => byLabel(container, 'TC Guild を追加').click());
-    assert.ok(byLabel(container, 'TC Guild (追加済み)'), 'shown as added');
+    await act(() => byLabel(container, 'Add TC Guild').click());
+    assert.ok(byLabel(container, 'TC Guild (added)'), 'shown as added');
     await act(() => tileFor('TC Guild').click());
     assert.equal(env.opened.length, 1);
     assert.match(env.opened[0][0], /^https:\/\/app\.tik-choco\.com\/guild\/?$/);
@@ -196,10 +196,51 @@ test('an app added from the recommendations appears on the page and opens', asyn
   await act(() => byLabel(container, 'Discover').click());
   assert.equal(discoverBackdrop().hasClass('open'), true);
 
-  await act(() => byLabel(container, 'Note を追加').click());
+  await act(() => byLabel(container, 'Add Note').click());
   assert.deepEqual(tileTitles(), ['Note']);
   assert.equal(JSON.parse(env.storage.getItem('tc-home-sites'))[0].url, note.url);
 
   await act(() => tileFor('Note').click());
   assert.deepEqual(env.opened, [[note.url, ...OPEN_ARGS]]);
 });
+
+test('Discover lets people pick apps by purpose and shows what each needs', async () => {
+  const papers = { id: 'p', url: 'https://tik-choco.github.io/tc-papers/', title: 'TC Papers', addedAt: 5 };
+  const books = { id: 'k', url: 'https://tik-choco.github.io/tc-books/', title: 'TC Books', addedAt: 4 };
+  await launch({ catalog: [papers, books, note] });
+  await act(() => byLabel(container, 'Discover').click());
+  const discover = discoverBackdrop();
+  const list = byClass(discover, 'browse-list')[0];
+  const titles = () => byClass(list, 'browse-meta').map((el) => el.firstChild.textContent);
+
+  const row = byClass(list, 'browse-row').find((el) => byClass(el, 'browse-meta')[0].firstChild.textContent === 'TC Papers');
+  assert.match(byClass(row, 'browse-first-run')[0].textContent, /sample paper/);
+  assert.equal(byClass(row, 'browse-ai')[0].textContent, 'AI optional');
+
+  const purposes = byLabel(discover, 'Choose by purpose');
+  const chip = (label) => find(purposes, (el) => el.localName === 'button' && el.textContent === label);
+  await act(() => chip('Research').click());
+  assert.deepEqual(titles(), ['TC Papers']);
+  assert.equal(list.firstChild.hasClass('mistl-intro'), false);
+  await act(() => chip('Everyday life').click());
+  assert.deepEqual(titles(), ['TC Books']);
+  await act(() => chip('All').click());
+  assert.ok(titles().includes('Note'));
+});
+
+for (const [language, add, added, title] of [
+  ['ja-JP', 'Note を追加', 'Note（追加済み）', 'アプリを探す'],
+  ['zh-CN', '添加 Note', 'Note（已添加）', '发现应用'],
+]) {
+  test(`Discover labels its buttons in the page language (${language})`, async (t) => {
+    const original = globalThis.navigator.language;
+    globalThis.navigator.language = language;
+    t.after(() => { globalThis.navigator.language = original; });
+
+    await launch({ catalog: [note] });
+    await act(() => byLabel(container, title).click());
+    assert.ok(find(container, (el) => el.localName === 'h2' && el.textContent === title));
+    await act(() => byLabel(container, add).click());
+    assert.ok(byLabel(container, added), 'shown as added');
+  });
+}

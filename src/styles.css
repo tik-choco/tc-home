@@ -1422,6 +1422,57 @@ button.ghost:hover {
   white-space: nowrap;
 }
 
+.browse-meta .browse-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.browse-meta .browse-first-run span {
+  font-weight: 700;
+}
+
+.browse-meta .browse-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 3px 0 1px;
+  overflow: visible;
+  white-space: normal;
+}
+
+.browse-meta .browse-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tile-border);
+  background: var(--tile-bg);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.browse-meta .browse-ai.is-none {
+  color: var(--text-subtle);
+}
+
+.browse-meta .browse-ai.is-optional,
+.browse-meta .browse-ai.is-required {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.browse-meta .browse-ai.is-required {
+  background: var(--accent-bg);
+  font-weight: 700;
+}
+
+.browse-meta .browse-host {
+  font-size: 0.72rem;
+}
+
 .mistl-intro {
   display: grid;
   gap: 2px;

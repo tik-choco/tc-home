@@ -3,6 +3,7 @@ import { getLocale } from '../utils/locale';
 import { normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { splitMistl } from '../utils/mistl';
+import { AddAppButton } from './AddAppButton';
 import { MistlIntro } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
 import { recommendationLabels } from './recommendationLabels';
@@ -150,12 +151,12 @@ export function Onboarding(props: Props) {
             </div>
             <h2 class="ob-title">使いたいアプリを追加しましょう</h2>
             <p class="ob-desc">
-              おすすめアプリの一覧から、気になるものを Add でホーム画面に追加できます。あとからいつでも追加・削除できます。
+              おすすめアプリの一覧から、気になるものを「追加」でホーム画面に追加できます。あとからいつでも追加・削除できます。
             </p>
             <div class="browse-list ob-browse-list">
               <MistlIntro app={mistl} />
               {status === 'loading' ? (
-                <p class="subtle recommend-empty">読み込み中…</p>
+                <p class="subtle recommend-empty" role="status" lang={locale}>{labels.loading}</p>
               ) : status === 'error' ? (
                 <div class="recommend-empty" lang={locale}>
                   <p class="subtle" role="alert">{labels.error}</p>
@@ -176,30 +177,7 @@ export function Onboarding(props: Props) {
                         />
                       </div>
                       <RecommendedAppMeta site={site} />
-                      <button
-                        type="button"
-                        class={`browse-add ${added ? 'is-added' : ''}`}
-                        disabled={added}
-                        aria-label={added ? `${site.title} (追加済み)` : `${site.title} を追加`}
-                        onClick={() => props.onAdd(site)}
-                      >
-                        {added ? (
-                          <>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Added
-                          </>
-                        ) : (
-                          <>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                              <line x1="12" y1="5" x2="12" y2="19" />
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                            </svg>
-                            Add
-                          </>
-                        )}
-                      </button>
+                      <AddAppButton title={site.title} added={added} onAdd={() => props.onAdd(site)} />
                     </div>
                   );
                 })
