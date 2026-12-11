@@ -41,15 +41,21 @@ export function validateWebsiteAddress(input: string) {
   }
 }
 
-// Key for "is this app already added?" comparisons: ignores protocol,
-// trailing slashes, and case so trivial URL variations still match.
+// Key for "is this app already added?" comparisons. Two URLs share a key only
+// when they open the same app: the scheme and trailing slashes are ignored and
+// the host is compared case-insensitively (URL already lowercases it), but the
+// port, the case of the path and query, and the fragment are kept, because
+// they can select a different app or a hash route on the same host.
+// This key is strictly finer than the older fully lowercased one: URLs that
+// were distinct before stay distinct, so data saved by older versions never
+// gains duplicates and nothing kept before is dropped now.
 export function normalizeUrlKey(url: string) {
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url.trim());
     const path = parsed.pathname.replace(/\/+$/, '');
-    return `${parsed.hostname}${path}${parsed.search}`.toLowerCase();
+    return `${parsed.host}${path}${parsed.search}${parsed.hash}`;
   } catch {
-    return url.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase();
+    return url.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   }
 }
 

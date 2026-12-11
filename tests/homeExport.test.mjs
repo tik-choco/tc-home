@@ -75,3 +75,24 @@ test('warns about a background kept in P2P storage', () => {
 test('names the file after the local date', () => {
   assert.equal(homeExportFilename(new Date(2026, 0, 5, 12).getTime()), 'tc-home-2026-01-05.json');
 });
+
+test('keeps apps that differ only by port, path case or hash route', () => {
+  const urls = [
+    'http://localhost:3000/',
+    'http://localhost:4000/',
+    'https://host.example/App/',
+    'https://host.example/app/',
+    'https://host.example/#/notes',
+    'https://host.example/#/chat',
+  ];
+  const result = parseHomeExport(file({ sites: urls.map((url, index) => site(String(index), url)) }));
+  assert.deepEqual(result.sites.map((item) => item.url), urls);
+});
+
+test('still drops trivially repeated URLs, keeping the first', () => {
+  const result = parseHomeExport(file({ sites: [
+    site('a', 'https://dup.example/app'),
+    site('b', 'http://DUP.example/app/'),
+  ] }));
+  assert.deepEqual(result.sites.map((item) => item.id), ['a']);
+});
