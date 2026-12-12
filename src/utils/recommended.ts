@@ -112,6 +112,18 @@ export const BUILT_IN_APPS: RecommendedApp[] = [
       zh: '连接 AI 模型提供者与使用者的 P2P 市场：查找上架的模型，签订合约后即可连接使用。',
     },
   },
+  {
+    id: 'tc-music',
+    url: 'https://tik-choco.github.io/tc-music/',
+    title: 'TC Music',
+    hostname: 'tik-choco.github.io',
+    addedAt: Date.UTC(2026, 11, 12),
+    description: {
+      en: 'Make music in your browser: generate songs with AI, layer recordings and audio files, and save the mix as an MP3.',
+      ja: 'AI で曲を作り、録音や音声ファイルを重ねて、1 本の MP3 に保存できる音楽アプリ。',
+      zh: '在浏览器中制作音乐：用 AI 生成歌曲，叠加录音和音频文件，并保存为一个 MP3。',
+    },
+  },
 ];
 
 export function withBuiltInApps(apps: RecommendedApp[], builtIn = BUILT_IN_APPS): RecommendedApp[] {

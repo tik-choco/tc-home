@@ -10,6 +10,7 @@ import { MISTL_URL } from '../src/utils/mistl.ts';
 import { BUILT_IN_APPS } from '../src/utils/recommended.ts';
 
 const guild = BUILT_IN_APPS.find((app) => app.title === 'TC Guild');
+const music = BUILT_IN_APPS.find((app) => app.title === 'TC Music');
 
 // The fake browser must exist before the app is loaded.
 const env = installFakeDom();
@@ -103,7 +104,7 @@ test('the first-run recommendations lead with MISTL even before it is in the reg
   assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), MISTL_URL);
   assert.deepEqual(
     byClass(list, 'browse-description').map((el) => el.textContent),
-    [guild.description.en, 'Write and organize notes'],
+    [music.description.en, guild.description.en, 'Write and organize notes'],
   );
 });
 
@@ -121,10 +122,10 @@ test('Discover leads with one MISTL entry and uses the registry link even when s
   const intro = list.firstChild;
   assert.ok(intro.hasClass('mistl-intro'));
   assert.equal(find(intro, (el) => el.localName === 'a').getAttribute('href'), mistl.url);
-  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['TC Guild', 'Note', 'MistLib']);
+  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['TC Music', 'TC Guild', 'Note', 'MistLib']);
   assert.deepEqual(
     byClass(list, 'browse-description').map((el) => el.textContent),
-    [guild.description.en, 'Write and organize notes'],
+    [music.description.en, guild.description.en, 'Write and organize notes'],
   );
 
   const search = find(discover, (el) => el.getAttribute('placeholder') === 'Search apps…');
@@ -156,6 +157,23 @@ for (const [name, catalog] of [
     assert.match(env.opened[0][0], /^https:\/\/app\.tik-choco\.com\/guild\/?$/);
   });
 }
+
+test('searching Discover for TC Music finds it, and it can be added and opened', async () => {
+  await launch({ catalog: [note] });
+  await act(() => byLabel(container, 'Discover').click());
+  const discover = discoverBackdrop();
+  const search = find(discover, (el) => el.getAttribute('placeholder') === 'Search apps…');
+  await act(() => {
+    search.value = 'TC Music';
+    search.dispatchEvent(new FakeEvent('input'));
+  });
+  const list = byClass(discover, 'browse-list')[0];
+  assert.deepEqual(byClass(list, 'browse-meta').map((el) => el.firstChild.textContent), ['TC Music']);
+
+  await act(() => byLabel(container, 'Add TC Music').click());
+  await act(() => tileFor('TC Music').click());
+  assert.deepEqual(env.opened, [['https://tik-choco.github.io/tc-music/', ...OPEN_ARGS]]);
+});
 
 test('a failed registry request shows the error without TC Guild', async () => {
   await launch({ catalog: { apps: [] } });

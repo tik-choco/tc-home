@@ -275,6 +275,15 @@ const GUIDES: Record<string, AppGuide> = {
       zh: '阅读 README，将其集成到自己的应用中。',
     },
   },
+  'https://tik-choco.github.io/tc-music/': {
+    purposes: ['creative'],
+    ai: 'optional',
+    firstRun: {
+      en: 'Recording, mixing and saving an MP3 work right away; generating songs needs AI.',
+      ja: '録音、重ね合わせ、MP3 の保存はすぐ使えます。曲の生成には AI 設定が必要です。',
+      zh: '录音、混音和保存 MP3 可直接使用；生成歌曲需要设置 AI。',
+    },
+  },
   'https://app.tik-choco.com/guild/': {
     purposes: ['connect', 'build'],
     ai: 'none',

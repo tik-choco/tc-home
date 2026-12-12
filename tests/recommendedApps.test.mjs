@@ -108,7 +108,7 @@ test('TC Guild is listed once whether or not the registry has it', () => {
 
   const guilds = (apps) => withBuiltInApps(apps).filter((app) => app.url.includes('app.tik-choco.com/guild'));
   assert.deepEqual(guilds([legacy]), [guild]);
-  assert.deepEqual(withBuiltInApps([legacy]), [legacy, guild]);
+  assert.deepEqual(withBuiltInApps([legacy], [guild]), [legacy, guild]);
 
   for (const url of ['https://app.tik-choco.com/guild/', 'https://app.tik-choco.com/guild']) {
     const listed = { id: 'registry-guild', url, title: 'TC Guild', hostname: 'app.tik-choco.com', addedAt: 3 };
@@ -124,6 +124,24 @@ test('TC Guild is listed once whether or not the registry has it', () => {
   assert.equal(describeApp(merged, 'en'), 'From the registry');
   assert.equal(describeApp(merged, 'ja'), guild.description.ja);
   assert.deepEqual(guilds([{ ...described, description: 'Any language' }])[0].description, 'Any language');
+});
+
+test('TC Music can be found in Discover and is listed once', async (t) => {
+  const url = 'https://tik-choco.github.io/tc-music/';
+  const { recommended } = await load(t, [legacy]);
+  for (const query of ['TC Music', 'tc music', '音楽', '音乐']) {
+    assert.deepEqual(filterRecommendedApps(recommended, query, null).map((app) => app.url), [url], query);
+  }
+  const [music] = filterRecommendedApps(recommended, 'TC Music', null, 'creative');
+  assert.equal(music.ai, 'optional');
+  for (const locale of ['en', 'ja', 'zh']) {
+    assert.ok(describeApp(music, locale), `${locale} description`);
+    assert.ok(firstRunOf(music, locale), `${locale} first step`);
+  }
+
+  const listed = { id: 'registry-music', url, title: 'TC Music', hostname: 'tik-choco.github.io', addedAt: 3 };
+  const found = filterRecommendedApps(withBuiltInApps([legacy, listed]), 'TC Music', null);
+  assert.deepEqual(found.map((app) => app.id), ['registry-music']);
 });
 
 test('fills in missing optional site fields', () => {
