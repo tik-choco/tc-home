@@ -262,3 +262,21 @@ for (const [language, add, added, title] of [
     assert.ok(byLabel(container, added), 'shown as added');
   });
 }
+
+for (const [language, title, name] of [
+  ['ja-JP', 'アプリを探す', 'アプリを検索…'],
+  ['en-US', 'Discover', 'Search apps…'],
+  ['zh-CN', '发现应用', '搜索应用…'],
+]) {
+  test(`Discover's search field has its own label in the page language (${language})`, async (t) => {
+    const original = globalThis.navigator.language;
+    globalThis.navigator.language = language;
+    t.after(() => { globalThis.navigator.language = original; });
+
+    await launch({ catalog: [note] });
+    await act(() => byLabel(container, title).click());
+    const search = find(byClass(container, 'browse-search')[0], (el) => el.localName === 'input');
+    assert.equal(search.getAttribute('aria-label'), name);
+    assert.equal(search.getAttribute('lang'), language.split('-')[0]);
+  });
+}
