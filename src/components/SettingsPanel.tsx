@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
+import { settingsLabels } from './settingsLabels';
 import { buildHomeExport, homeExportFilename, parseHomeExport } from '../utils/homeExport';
 import type { Settings } from '../utils/settings';
 import type { Site } from '../utils/site';
@@ -85,16 +86,9 @@ const transferLabels = {
   },
 };
 
-const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
-  { value: 'light', label: 'ライト' },
-  { value: 'dark', label: 'ダーク' },
-  { value: 'auto', label: '自動' },
-];
+const THEME_OPTIONS: ThemeMode[] = ['light', 'dark', 'auto'];
 
-const TILE_STYLE_OPTIONS: { value: TileStyle; label: string }[] = [
-  { value: 'standard', label: '標準' },
-  { value: 'frosted', label: 'くもりガラス' },
-];
+const TILE_STYLE_OPTIONS: TileStyle[] = ['standard', 'frosted'];
 
 const ACCENT_PRESETS: { value: string; label: Record<ReturnType<typeof getLocale>, string> }[] = [
   { value: '', label: { ja: 'ティール', en: 'Teal', zh: '蓝绿色' } },
@@ -159,6 +153,7 @@ export function SettingsPanel({
   onReplaceSettings,
 }: Props) {
   const locale = getLocale();
+  const labels = settingsLabels[locale];
   const transfer = transferLabels[locale];
   const importInput = useRef<HTMLInputElement>(null);
   const [transferMessage, setTransferMessage] = useState('');
@@ -232,56 +227,56 @@ export function SettingsPanel({
 
   return (
     <div class={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose}>
-      <div class="modal-card" onClick={(event) => event.stopPropagation()}>
+      <div class="modal-card" lang={locale} onClick={(event) => event.stopPropagation()}>
         <div class="settings-header">
           <div>
-            <h2>Settings</h2>
-            <p class="subtle">Customize theme and background</p>
+            <h2>{labels.title}</h2>
+            <p class="subtle">{labels.subtitle}</p>
           </div>
 
-          <button type="button" class="settings-close" onClick={onClose} lang={locale} aria-label={{ ja: '設定を閉じる', en: 'Close settings', zh: '关闭设置' }[locale]}>
+          <button type="button" class="settings-close" onClick={onClose} aria-label={labels.close}>
             <span aria-hidden="true">×</span>
           </button>
         </div>
 
         <div class="settings-section">
           <div class="settings-row">
-            <span class="settings-label">テーマ</span>
-            <div class="theme-switch" role="group" aria-label="テーマを選択">
+            <span class="settings-label">{labels.theme}</span>
+            <div class="theme-switch" role="group" aria-label={labels.themeGroup}>
               {THEME_OPTIONS.map((option) => (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
-                  aria-pressed={theme === option.value}
-                  onClick={() => onThemeChange(option.value)}
+                  aria-pressed={theme === option}
+                  onClick={() => onThemeChange(option)}
                 >
-                  {themeIcon(option.value)}
-                  {option.label}
+                  {themeIcon(option)}
+                  {labels.themes[option]}
                 </button>
               ))}
             </div>
           </div>
 
           <div class="settings-row">
-            <span class="settings-label">アイコンの背景</span>
-            <div class="theme-switch" role="group" aria-label="アイコンの背景スタイルを選択">
+            <span class="settings-label">{labels.tileStyle}</span>
+            <div class="theme-switch" role="group" aria-label={labels.tileStyleGroup}>
               {TILE_STYLE_OPTIONS.map((option) => (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
-                  aria-pressed={tileStyle === option.value}
-                  onClick={() => onTileStyleChange(option.value)}
+                  aria-pressed={tileStyle === option}
+                  onClick={() => onTileStyleChange(option)}
                 >
-                  {option.label}
+                  {labels.tileStyles[option]}
                 </button>
               ))}
             </div>
-            <p class="subtle">背景画像の上でアイコンと文字を読みやすくするスタイルを選べます</p>
+            <p class="subtle">{labels.tileStyleHint}</p>
           </div>
 
           <div class="settings-row">
-            <span class="settings-label">アクセントカラー</span>
-            <div class="accent-swatches" role="group" aria-label="アクセントカラーを選択">
+            <span class="settings-label">{labels.accent}</span>
+            <div class="accent-swatches" role="group" aria-label={labels.accentGroup}>
               {ACCENT_PRESETS.map((preset) => {
                 const selected = accentColor === preset.value;
                 return (
@@ -291,7 +286,6 @@ export function SettingsPanel({
                     class="accent-swatch"
                     style={`background: ${preset.value || DEFAULT_ACCENT_HEX};`}
                     aria-pressed={selected}
-                    lang={locale}
                     aria-label={preset.label[locale]}
                     onClick={() => onAccentColorChange(preset.value)}
                   />
@@ -299,7 +293,7 @@ export function SettingsPanel({
               })}
               <input
                 type="color"
-                aria-label="アクセントカラーを自由選択"
+                aria-label={labels.accentCustom}
                 value={accentColor || DEFAULT_ACCENT_HEX}
                 onInput={(event) =>
                   onAccentColorChange((event.currentTarget as HTMLInputElement).value)
@@ -308,14 +302,14 @@ export function SettingsPanel({
             </div>
             {accentColor ? (
               <button type="button" class="link-reset" onClick={() => onAccentColorChange('')}>
-                既定に戻す
+                {labels.accentReset}
               </button>
             ) : null}
           </div>
 
           <div class="settings-row">
             <label class="settings-label" for="background-url">
-              Background image URL
+              {labels.backgroundUrl}
             </label>
             <input
               id="background-url"
@@ -330,7 +324,7 @@ export function SettingsPanel({
 
           <div class="settings-row">
             <label class="settings-label" for="background-upload">
-              Upload image
+              {labels.backgroundUpload}
             </label>
             <input
               id="background-upload"
@@ -343,13 +337,13 @@ export function SettingsPanel({
           {backgroundUrl ? (
             <div class="settings-row">
               <button type="button" class="danger" onClick={onResetBackground}>
-                Reset background
+                {labels.backgroundReset}
               </button>
             </div>
           ) : null}
         </div>
 
-        <div class="settings-section" lang={locale}>
+        <div class="settings-section">
           <div class="settings-row">
             <span class="settings-label">{transfer.title}</span>
             <p class="subtle">{transfer.hint}</p>
@@ -375,7 +369,7 @@ export function SettingsPanel({
 
         <div class="settings-section">
           <div class="settings-row">
-            <label class="settings-label">チュートリアル</label>
+            <span class="settings-label">{labels.tutorial}</span>
             <button
               type="button"
               onClick={() => {
@@ -383,14 +377,14 @@ export function SettingsPanel({
                 onClose();
               }}
             >
-              チュートリアルをもう一度見る
+              {labels.tutorialReplay}
             </button>
           </div>
         </div>
 
         {previewUrl ? (
           <div class="preview-wrap">
-            <div class="preview-head">Preview</div>
+            <div class="preview-head">{labels.preview}</div>
             <div class="preview" style={`background-image: url(${previewUrl});`} />
           </div>
         ) : null}
