@@ -1,13 +1,7 @@
-import { MistNode } from '@tik-choco/mistlib-web';
-import { readDeviceId } from './device';
-import { mistSignalingConfig } from '../lib/mistSignaling';
+import { configureNode } from '@tik-choco/mistseed/node';
 
-const deviceId = readDeviceId();
-// inviteSalt/inviteCode scope peer discovery to the tik-choco family
-// namespace — without them this node can't find any other app's peers.
-const sysNode = new MistNode(deviceId, mistSignalingConfig());
+// The page's one shared node. Room events must go through subscribeRoom:
+// calling node.onEvent directly would replace mistseed's per-room delivery.
+configureNode({ app: 'tc-home' });
 
-export async function getMistNode() {
-  await sysNode.init();
-  return sysNode;
-}
+export { acquireRoom, currentNodeId, ensureNode, subscribeRoom } from '@tik-choco/mistseed/node';

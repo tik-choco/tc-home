@@ -7,11 +7,11 @@
     "dev": "vite --host",
     "build": "tsc -b && vite build && node scripts/write-version.mjs",
     "test": "node --import ./tests/register-typescript.mjs --test tests/*.test.mjs",
+    "test:room": "npm run build && node scripts/room-check.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tik-choco/mistlib": "0.8.0-beta.6",
-    "@tik-choco/mistlib-web": "0.3.0",
+    "@tik-choco/mistseed": "0.4.2",
     "preact": "^10.26.4",
     "qrcode": "^1.5.4"
   },
@@ -20,6 +20,7 @@
     "@types/node": "^22.13.10",
     "@types/qrcode": "^1.5.6",
     "dotenv": "^16.4.7",
+    "playwright-core": "1.65.2",
     "typescript": "^5.8.2",
     "vite": "^6.2.0"
   }

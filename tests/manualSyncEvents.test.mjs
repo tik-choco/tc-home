@@ -10,7 +10,7 @@ import {
   EVENT_PEER_DISCONNECTED,
   EVENT_RAW,
   EVENT_ROOM_JOINED,
-} from '@tik-choco/mistlib-web';
+} from '@tik-choco/mistseed/mistlib';
 import { createManualSyncEventHandler } from '../src/hooks/manualSyncEvents.ts';
 
 test('routes raw, neighbor, and AOI events without confusing peer events for presence', () => {

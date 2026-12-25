@@ -3,7 +3,7 @@ import {
   EVENT_AOI_LEFT,
   EVENT_NEIGHBORS,
   EVENT_RAW,
-} from '@tik-choco/mistlib-web';
+} from '@tik-choco/mistseed/mistlib';
 
 const PRESENCE_EVENT_TYPES = new Set<number>([EVENT_NEIGHBORS, EVENT_AOI_ENTERED, EVENT_AOI_LEFT]);
 

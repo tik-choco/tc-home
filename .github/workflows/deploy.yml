@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Stable release workflow. It only ever builds from package-lock.json, so the
-# published files do not change when a newer mistlib is released. Newer
+# published files do not change when a newer mistseed is released. Newer
 # versions are tried by canary-deps.yml, which never publishes.
 on:
   push:
@@ -42,8 +42,8 @@ jobs:
           check-latest: true
           cache: 'npm'
 
-      # Exactly the versions pinned in package-lock.json, mistlib and
-      # mistlib-web included.
+      # Exactly the versions pinned in package-lock.json, mistseed and the
+      # mistlib and mistlib-web it brings included.
       - name: Install dependencies
         run: npm ci
 
@@ -53,7 +53,7 @@ jobs:
         run: npm test
 
       # Type-check and bundle. Also writes dist/version.json with the commit
-      # and the installed mistlib / mistlib-web versions.
+      # and the installed mistseed / mistlib / mistlib-web versions.
       - name: Build
         run: npm run build
 

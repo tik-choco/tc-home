@@ -5,7 +5,7 @@ TC Home has two tracks, so that development can keep moving while what visitors 
 | | Development | Stable |
 | --- | --- | --- |
 | Branch | `develop` | `main` |
-| Dependencies | Newest `@tik-choco/mistlib-web` and `@tik-choco/mistlib` are tried every day (`canary-deps.yml`) | Exactly what `package-lock.json` pins |
+| Dependencies | Newest `@tik-choco/mistseed` is tried every day (`canary-deps.yml`) | Exactly what `package-lock.json` pins |
 | Published | Never | Yes (`deploy.yml`, GitHub Pages) |
 
 ## What a stable release does
@@ -22,6 +22,7 @@ Every push to `main` (or a manual run) runs `deploy.yml`:
 ```json
 {
   "commit": "<full commit SHA>",
+  "mistseed": "<installed @tik-choco/mistseed version>",
   "mistlib": "<installed @tik-choco/mistlib version>",
   "mistlibWeb": "<installed @tik-choco/mistlib-web version>",
   "node": "<node version>"
@@ -29,6 +30,8 @@ Every push to `main` (or a manual run) runs `deploy.yml`:
 ```
 
 The published copy is at `https://tik-choco.github.io/tc-home/version.json`; compare it with the commit you expect to be live.
+
+`@tik-choco/mistseed` is the only mist dependency in `package.json`. It pins the `mistlib` and `mistlib-web` versions that belong together, so do not add either of them directly: a second copy would load a second engine. `npm ls @tik-choco/mistlib` should list one version.
 
 Peer discovery keeps using `nostr_auto` signaling. A test guards it.
 
@@ -43,10 +46,16 @@ Because a release is built only from its commit and its lockfile, building the s
 
 If you want the fix to stay, revert the bad change on `main` as well; otherwise the next push to `main` publishes it again.
 
-## Trying newer mistlib versions
+## Checking sync in two browsers
 
-`canary-deps.yml` runs every day and on demand. It checks out `develop`, installs the newest `@tik-choco/mistlib-web` together with the engine version it asks for (without changing `package.json` or `package-lock.json`), then runs the type-check, the build and the tests. It never publishes.
+`npm run test:room` builds the app and opens the build in two real Chromium processes (`scripts/room-check.mjs`). It checks that the site list and the settings sync both ways, that each side returns to the room after a reload, and that nothing arrives after leaving. The relays run inside the check and nothing outside the machine is contacted, so it says nothing about public relays or NAT traversal.
+
+It needs the browser once: `npx playwright-core install --only-shell chromium`. It is not part of `npm test` or of the release workflow; run it before raising the mistseed version or changing sync.
+
+## Trying newer mistseed versions
+
+`canary-deps.yml` runs every day and on demand. It checks out `develop`, installs the newest `@tik-choco/mistseed`, which brings its matching `mistlib` and `mistlib-web` (without changing `package.json` or `package-lock.json`), then runs the type-check, the build and the tests. It never publishes.
 
 - If it fails, nothing changes. Stable releases keep using the locked versions. Look at the run to see whether the app or the library needs fixing.
-- If it passes, open a change to `develop` that raises the two versions in `package.json` and updates `package-lock.json` (`npm install @tik-choco/mistlib-web@<version> @tik-choco/mistlib@<version>`), and run `npm test` and `npm run build` locally.
+- If it passes, open a change to `develop` that raises the version in `package.json` and updates `package-lock.json` (`npm install --save-exact @tik-choco/mistseed@<version>`), and run `npm test` and `npm run test:room` locally.
 - When `develop` is merged into `main`, the stable release workflow tests and publishes it with the new locked versions.

@@ -1,5 +1,6 @@
 // Records what a build was made from, as dist/version.json: the commit and the
-// mistlib / mistlib-web versions that were actually installed. Run after
+// mistseed version that was installed, with the mistlib / mistlib-web versions
+// it brought in. Run after
 // `vite build`. With --print it only prints the record (used by the canary).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,6 +29,7 @@ function commit() {
 export function buildRecord() {
   return {
     commit: commit(),
+    mistseed: installedVersion('@tik-choco/mistseed'),
     mistlib: installedVersion('@tik-choco/mistlib'),
     mistlibWeb: installedVersion('@tik-choco/mistlib-web'),
     node: process.version,

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { DELIVERY_RELIABLE, MistNode } from '@tik-choco/mistlib-web';
+import { DELIVERY_RELIABLE, type MistNode } from '@tik-choco/mistseed/mistlib';
 import type { Site } from '../utils/site';
 import type { Settings } from './useSettings';
-import { readDeviceId } from '../utils/device';
-import { getMistNode } from '../utils/mist';
+import { acquireRoom, currentNodeId, ensureNode, subscribeRoom } from '../utils/mist';
 import { createManualSyncEventHandler } from './manualSyncEvents';
 
 type SyncStatus = 'idle' | 'connecting' | 'connected' | 'error';
@@ -128,7 +127,7 @@ export function useManualSync({
   replaceSites: (next: Site[]) => void;
   isEditing?: boolean;
 }) {
-  const deviceId = useMemo(() => readDeviceId(), []);
+  const deviceId = useMemo(() => currentNodeId(), []);
   const initialRoomId = useMemo(() => readInitialRoomId(), []);
   const [roomId, setRoomId] = useState(initialRoomId);
   const [status, setStatus] = useState<SyncStatus>('idle');
@@ -138,6 +137,7 @@ export function useManualSync({
   const [hasRemoteStateDiff, setHasRemoteStateDiff] = useState(false);
 
   const nodeRef = useRef<MistNode | null>(null);
+  const leaveRoomRef = useRef<(() => void) | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const sitesRef = useRef(sites);
@@ -200,17 +200,6 @@ export function useManualSync({
     }
   }, []);
 
-  const safeLeaveRoom = useCallback((node: MistNode | null) => {
-    const runtimeNode = node as MistNode & { initialized?: boolean } | null;
-    if (!runtimeNode || !runtimeNode.initialized) return;
-
-    try {
-      runtimeNode.leaveAllRooms();
-    } catch {
-      // Ignore cleanup errors from partially initialized WASM state.
-    }
-  }, []);
-
   const makeSnapshot = useCallback((updatedAt = Date.now()): SyncSnapshot => {
     const snapshotSettings = settingsRef.current;
     const snapshotSites = sitesRef.current;
@@ -229,7 +218,7 @@ export function useManualSync({
     if (!node) return;
 
     const payload = new TextEncoder().encode(JSON.stringify(message));
-    node.sendMessage('', payload, DELIVERY_RELIABLE);
+    node.sendMessage('', payload, DELIVERY_RELIABLE, buildTransportRoomId(message.roomId));
   }, []);
 
   const refreshPeerCount = useCallback((node: MistNode) => {
@@ -252,14 +241,10 @@ export function useManualSync({
     connectingRoomIdRef.current = '';
     setPeerCount(0);
 
-    const currentNode = nodeRef.current;
     nodeRef.current = null;
-    if (currentNode) {
-      setTimeout(() => {
-        safeLeaveRoom(currentNode);
-      }, 0);
-    }
-  }, [clearBroadcastTimer, safeLeaveRoom]);
+    leaveRoomRef.current?.();
+    leaveRoomRef.current = null;
+  }, [clearBroadcastTimer]);
 
   const sendCurrentSnapshot = useCallback(() => {
     if (!roomId) return;
@@ -408,23 +393,28 @@ export function useManualSync({
     connectingRoomIdRef.current = normalizedRoomId;
 
     try {
-      const node = await getMistNode();
+      const node = await ensureNode();
+      if (sessionId !== connectSessionRef.current) return;
       nodeRef.current = node;
 
-      if (sessionId !== connectSessionRef.current) {
-        return;
-      }
-
-      node.onEvent(createManualSyncEventHandler({
+      const transportRoomId = buildTransportRoomId(normalizedRoomId);
+      const unsubscribe = subscribeRoom(transportRoomId, createManualSyncEventHandler({
         onRaw: handleIncomingMessage,
         onPresence: () => refreshPeerCount(node),
         onNeighbors: sendCurrentSnapshot,
       }));
 
-      // joinRoomAsync resolves once the room is actually usable and rejects
+      leaveRoomRef.current = unsubscribe;
+      const lease = acquireRoom(transportRoomId);
+      leaveRoomRef.current = () => {
+        unsubscribe();
+        lease.release();
+      };
+
+      // lease.ready resolves once the room is actually usable and rejects
       // when the join fails, so the status stays 'connecting' until then and
       // a failed join lands in the catch below instead of a false 'connected'.
-      await node.joinRoomAsync(buildTransportRoomId(normalizedRoomId));
+      await lease.ready;
       if (sessionId !== connectSessionRef.current) return;
 
       activeRoomIdRef.current = normalizedRoomId;

@@ -2,16 +2,16 @@ import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
-	// The mist engine normally comes from npm (@tik-choco/mistlib). Point
+	// The mist engine normally comes from npm, through @tik-choco/mistseed. Point
 	// MISTLIB_LOCAL at a local `wasm-pack build` output (mistlib-dev's
 	// mistlib-wasm/pkg) in .env to run against an engine you're editing.
 	//
 	// An alias rather than an npm install so switching leaves package.json and
 	// the lockfile untouched — there's nothing to remember to revert. The
 	// trade-off: this only redirects Vite (dev, build, and vitest, which reads
-	// this same config). `tsc` keeps reading types from node_modules, so if the
-	// engine's API itself changed, install the local build instead:
-	//   npm i "@tik-choco/mistlib@file:../mistlib-dev/mistlib-wasm/pkg"
+	// this same config). `tsc` keeps reading types from node_modules. mistseed
+	// pins its engine, so if the engine's API itself changed, it takes a mistseed
+	// built against that engine, not a second @tik-choco/mistlib installed here.
 	//
 	// '' as the prefix: loadEnv only exposes VITE_-prefixed keys by default, and
 	// MISTLIB_LOCAL is build-time config that must never reach client code.

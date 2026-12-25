@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { storage_get } from '@tik-choco/mistlib-web';
-import { readDeviceId } from '../utils/device';
+import { storage_get } from '@tik-choco/mistseed/mistlib';
 
 import { defaultSettings, migrateSettings, type Settings, type ThemeMode, type TileStyle } from '../utils/settings';
-import { getMistNode } from '../utils/mist';
+import { ensureNode } from '../utils/mist';
 import { applyAccent } from '../utils/accent';
 
 export type { Settings, ThemeMode, TileStyle };
@@ -41,7 +40,7 @@ export function useSettings() {
       const url = settings.backgroundUrl;
       if (url.startsWith('mist:')) {
         try {
-          await getMistNode();
+          await ensureNode();
           const cid = url.slice(5);
           const data = await storage_get(cid);
           if (active) {

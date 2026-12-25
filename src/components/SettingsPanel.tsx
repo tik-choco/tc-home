@@ -4,8 +4,8 @@ import { settingsLabels } from './settingsLabels';
 import { buildHomeExport, homeExportFilename, parseHomeExport } from '../utils/homeExport';
 import type { Settings } from '../utils/settings';
 import type { Site } from '../utils/site';
-import { storage_add } from '@tik-choco/mistlib-web';
-import { getMistNode } from '../utils/mist';
+import { storage_add } from '@tik-choco/mistseed/mistlib';
+import { ensureNode } from '../utils/mist';
 import { requestOnboarding } from '../lib/onboarding';
 import type { ThemeMode, TileStyle } from '../hooks/useSettings';
 
@@ -215,7 +215,7 @@ export function SettingsPanel({
     if (!file) return;
 
     try {
-      await getMistNode();
+      await ensureNode();
       const buffer = await file.arrayBuffer();
       const data = new Uint8Array(buffer);
       const cid = await storage_add(file.name, data);
