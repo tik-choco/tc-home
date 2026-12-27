@@ -8,6 +8,7 @@ import { splitMistl } from '../utils/mistl';
 import { AddAppButton } from './AddAppButton';
 import { MistlIntro, mistlSearchText } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
+import { RecommendedNotice } from './RecommendedNotice';
 import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
 
@@ -20,7 +21,7 @@ type Props = {
 };
 
 export function RecommendedPanel({ open, onClose, recommendations, existingUrls, onAdd }: Props) {
-  const { recommended, status, retry } = recommendations;
+  const { recommended, status } = recommendations;
   const locale = getLocale();
   const labels = recommendationLabels[locale];
   const [query, setQuery] = useState('');
@@ -77,7 +78,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
           />
         </div>
 
-        {status === 'ready' && purposes.length > 0 && (
+        {purposes.length > 0 && (
           <div class="browse-categories browse-purposes" role="group" lang={locale} aria-label={labels.purposes}>
             {[null, ...purposes].map((item) => (
               <button
@@ -92,7 +93,7 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
           </div>
         )}
 
-        {status === 'ready' && categories.length > 0 && (
+        {categories.length > 0 && (
           <div class="browse-categories" role="group" lang={locale} aria-label={labels.categories}>
             {[null, ...categories].map((item) => (
               <button
@@ -107,15 +108,12 @@ export function RecommendedPanel({ open, onClose, recommendations, existingUrls,
           </div>
         )}
 
+        <RecommendedNotice recommendations={recommendations} />
+
         <div class="browse-list">
           {showIntro && <MistlIntro app={mistl} />}
           {status === 'loading' ? (
             <p class="subtle recommend-empty" role="status" lang={locale}>{labels.loading}</p>
-          ) : status === 'error' ? (
-            <div class="recommend-empty" lang={locale}>
-              <p class="subtle" role="alert">{labels.error}</p>
-              <button type="button" class="browse-add" onClick={retry}>{labels.retry}</button>
-            </div>
           ) : filtered.length === 0 && !showIntro ? (
             <p class="subtle recommend-empty" lang={locale}>
               {query ? labels.noMatch(query) : labels.noApps}

@@ -273,7 +273,7 @@ export function installFakeDom({ language = 'en-US' } = {}) {
   const storage = new MemoryStorage();
   const opened = [];
   const fetched = [];
-  const state = { catalog: [] };
+  const state = { catalog: [], catalogRequest: null };
 
   const fakeWindow = {
     location: new URL('https://home.test/tc-home/'),
@@ -297,10 +297,11 @@ export function installFakeDom({ language = 'en-US' } = {}) {
   define('navigator', { language });
   define('HTMLElement', FakeElement);
   define('requestAnimationFrame', (callback) => setTimeout(callback, 0));
-  define('fetch', async (input) => {
+  define('fetch', async (input, init) => {
     const url = String(input);
     fetched.push(url);
     if (url.includes('tc-registry') && url.endsWith('apps.json')) {
+      if (state.catalogRequest) return state.catalogRequest(init);
       return { ok: true, json: async () => state.catalog };
     }
     throw new TypeError(`network is disabled in tests: ${url}`);
@@ -313,6 +314,11 @@ export function installFakeDom({ language = 'en-US' } = {}) {
     fetched,
     setCatalog(apps) {
       state.catalog = apps;
+      state.catalogRequest = null;
+    },
+    // Answers catalog requests with `request(init)` until the next setCatalog.
+    setCatalogRequest(request) {
+      state.catalogRequest = request;
     },
   };
 }

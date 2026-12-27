@@ -2,7 +2,10 @@ import type { AiNeed, Purpose } from '../utils/appGuide';
 
 type Labels = {
   loading: string;
-  error: string;
+  // Shown above the list when the latest one could not be loaded.
+  builtInOnly: string;
+  savedList: (date: string) => string;
+  retrying: string;
   retry: string;
   empty: string;
   categories: string;
@@ -27,7 +30,9 @@ type Labels = {
 export const recommendationLabels: Record<'ja' | 'en' | 'zh', Labels> = {
   ja: {
     loading: '読み込み中…',
-    error: 'おすすめアプリを読み込めませんでした。',
+    builtInOnly: '最新の一覧を取得できませんでした。TC Home に組み込まれた候補だけを表示しています。最新の情報ではありません。',
+    savedList: (date) => `最新の一覧を取得できませんでした。${date} に取得した一覧を表示しています。最新の情報ではありません。`,
+    retrying: '最新の一覧を取得しています…',
     retry: '再試行',
     empty: 'おすすめアプリはありません。',
     categories: 'カテゴリで絞り込む',
@@ -54,7 +59,9 @@ export const recommendationLabels: Record<'ja' | 'en' | 'zh', Labels> = {
   },
   en: {
     loading: 'Loading recommended apps…',
-    error: 'Couldn’t load recommended apps.',
+    builtInOnly: 'Couldn’t load the latest list. Showing only the apps built into TC Home, which may be out of date.',
+    savedList: (date) => `Couldn’t load the latest list. Showing the one loaded on ${date}, which may be out of date.`,
+    retrying: 'Loading the latest list…',
     retry: 'Retry',
     empty: 'No recommended apps available.',
     categories: 'Filter by category',
@@ -81,7 +88,9 @@ export const recommendationLabels: Record<'ja' | 'en' | 'zh', Labels> = {
   },
   zh: {
     loading: '正在加载推荐应用…',
-    error: '无法加载推荐应用。',
+    builtInOnly: '无法获取最新列表。当前仅显示 TC Home 内置的应用，并非最新信息。',
+    savedList: (date) => `无法获取最新列表。当前显示 ${date} 获取的列表，并非最新信息。`,
+    retrying: '正在获取最新列表…',
     retry: '重试',
     empty: '暂无推荐应用。',
     categories: '按类别筛选',

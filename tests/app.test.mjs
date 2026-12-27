@@ -18,15 +18,18 @@ const { App } = await import('../src/app.tsx');
 
 const note = { id: 'a', url: 'https://example.com/note/', title: 'Note', hostname: 'example.com', addedAt: 2 };
 const draw = { id: 'b', url: 'https://apps.example.org/draw/', title: 'Draw', hostname: 'apps.example.org', addedAt: 1 };
+const CACHE_KEY = 'tc-home-recommended-cache';
 const OPEN_ARGS = ['_blank', 'noopener,noreferrer'];
 
 let container = null;
 
-async function launch({ saved, catalog = [], firstVisit = false } = {}) {
+async function launch({ saved, catalog = [], catalogRequest, cache, firstVisit = false } = {}) {
   env.storage.clear();
   env.opened.length = 0;
   env.fetched.length = 0;
   env.setCatalog(catalog);
+  if (catalogRequest) env.setCatalogRequest(catalogRequest);
+  if (cache) env.storage.setItem(CACHE_KEY, cache);
   if (!firstVisit) env.storage.setItem('tc-home-onboarding-done', '1');
   if (saved) env.storage.setItem('tc-home-sites', JSON.stringify(saved));
 
@@ -175,13 +178,14 @@ test('searching Discover for TC Music finds it, and it can be added and opened',
   assert.deepEqual(env.opened, [['https://tik-choco.github.io/tc-music/', ...OPEN_ARGS]]);
 });
 
-test('a failed registry request shows the error without TC Guild', async () => {
+test('an unusable registry answer shows the notice with the built-in apps', async () => {
   await launch({ catalog: { apps: [] } });
   await act(() => byLabel(container, 'Discover').click());
-  const list = byClass(discoverBackdrop(), 'browse-list')[0];
-  assert.ok(list.firstChild.hasClass('mistl-intro'));
-  assert.ok(find(list, (el) => el.getAttribute('role') === 'alert'));
-  assert.equal(byClass(list, 'browse-row').length, 0);
+  const discover = discoverBackdrop();
+  assert.ok(byClass(discover, 'browse-list')[0].firstChild.hasClass('mistl-intro'));
+  assert.ok(find(notice(discover), (el) => el.getAttribute('role') === 'status'));
+  assert.ok(retryButton(discover));
+  assert.deepEqual(listedTitles(discover), ['TC Music', 'TC Guild']);
 });
 
 test('choosing an app opens its own address in a new tab', async () => {
@@ -280,3 +284,87 @@ for (const [language, title, name] of [
     assert.equal(search.getAttribute('lang'), language.split('-')[0]);
   });
 }
+
+const settle = () => act(() => new Promise((resolve) => setImmediate(resolve)));
+const listedTitles = (root) => byClass(root, 'browse-meta').map((el) => el.firstChild.textContent);
+const notice = (root) => byClass(root, 'recommend-notice')[0];
+const retryButton = (root) => find(notice(root), (el) => el.localName === 'button');
+const offline = async () => { throw new TypeError('Failed to fetch'); };
+
+for (const [name, catalogRequest] of [
+  ['the network fails', offline],
+  ['the registry answers with an error', async () => ({ ok: false, status: 503 })],
+  ['the registry answers with broken JSON', async () => ({ ok: true, json: async () => JSON.parse('<html>') })],
+]) {
+  test(`a first visit can add the built-in apps when ${name}`, async () => {
+    await launch({ firstVisit: true, catalogRequest });
+    await act(() => find(container, (el) => el.localName === 'button' && el.textContent === 'はじめる').click());
+    const guide = find(container, (el) => el.getAttribute('role') === 'dialog');
+    assert.match(notice(guide).textContent, /only the apps built into TC Home.*out of date/);
+    assert.deepEqual(listedTitles(guide), ['TC Music', 'TC Guild']);
+
+    await act(() => byLabel(guide, 'Add TC Guild').click());
+    assert.equal(JSON.parse(env.storage.getItem('tc-home-sites'))[0].url, guild.url);
+    assert.equal(env.storage.getItem(CACHE_KEY), null, 'a failure is not saved as a catalog');
+  });
+}
+
+test('a return visit lists the last loaded catalog, and a retry replaces it', async () => {
+  await launch({ saved: [draw], catalog: [note] });
+  const cache = env.storage.getItem(CACHE_KEY);
+  act(() => render(null, container));
+  container.remove();
+
+  await launch({ saved: [draw], cache, catalogRequest: offline });
+  const sitesBefore = env.storage.getItem('tc-home-sites');
+  await act(() => byLabel(container, 'Discover').click());
+  const discover = discoverBackdrop();
+  assert.match(notice(discover).textContent, /the one loaded on .*\d{4}, which may be out of date/);
+  assert.deepEqual(listedTitles(discover), ['TC Music', 'TC Guild', 'Note']);
+
+  // A failed retry keeps the list and the way to try again.
+  await act(() => retryButton(discover).click());
+  await settle();
+  assert.deepEqual(listedTitles(discover), ['TC Music', 'TC Guild', 'Note']);
+  assert.equal(env.storage.getItem(CACHE_KEY), cache);
+
+  // While a retry is running the list stays, and more presses send nothing.
+  let answer;
+  env.setCatalogRequest(() => new Promise((resolve) => { answer = resolve; }));
+  await act(() => retryButton(discover).click());
+  const sent = env.fetched.length;
+  await act(() => retryButton(discover).click());
+  assert.equal(env.fetched.length, sent);
+  assert.match(notice(discover).textContent, /Loading the latest list/);
+  assert.deepEqual(listedTitles(discover), ['TC Music', 'TC Guild', 'Note']);
+
+  await act(() => answer({ ok: true, json: async () => [{ ...note, title: 'Note 2' }] }));
+  await settle();
+  assert.equal(notice(discover), undefined);
+  assert.deepEqual(listedTitles(discover), ['TC Music', 'TC Guild', 'Note 2']);
+  assert.equal(JSON.parse(env.storage.getItem(CACHE_KEY)).apps[0].title, 'Note 2');
+  assert.equal(env.storage.getItem('tc-home-sites'), sitesBefore, 'saved apps are untouched');
+});
+
+test('an unusable saved catalog falls back to the built-in apps', async () => {
+  for (const cache of ['{', '[]', '{"savedAt":1}', '{"savedAt":1e99,"apps":[]}', '{"savedAt":1,"apps":[null]}']) {
+    await launch({ cache, catalogRequest: offline });
+    assert.deepEqual(listedTitles(discoverBackdrop()), ['TC Music', 'TC Guild'], cache);
+    act(() => render(null, container));
+    container.remove();
+  }
+});
+
+test('a registry that never answers is given up on', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  await launch({
+    catalogRequest: ({ signal }) => new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }),
+  });
+  assert.match(discoverBackdrop().textContent, /Loading recommended apps/);
+  await act(() => t.mock.timers.tick(10_000));
+  t.mock.timers.reset();
+  await settle();
+  assert.deepEqual(listedTitles(discoverBackdrop()), ['TC Music', 'TC Guild']);
+});

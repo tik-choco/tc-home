@@ -95,10 +95,11 @@ test('ignores unknown fields, wrong types, and unusable entries', async (t) => {
   ]);
 });
 
-test('reports a catalog that is not a list as an error', async (t) => {
-  const { status, recommended } = await load(t, { apps: [] });
+test('a catalog that is not a list is an error, with the built-in apps still listed', async (t) => {
+  const { status, recommended, savedAt } = await load(t, { apps: [] });
   assert.equal(status, 'error');
-  assert.deepEqual(recommended, []);
+  assert.equal(savedAt, null);
+  assert.deepEqual(recommended, withAppGuides(BUILT_IN_APPS));
 });
 
 test('TC Guild is listed once whether or not the registry has it', () => {

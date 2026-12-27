@@ -6,6 +6,7 @@ import { splitMistl } from '../utils/mistl';
 import { AddAppButton } from './AddAppButton';
 import { MistlIntro } from './MistlIntro';
 import { RecommendedAppMeta } from './RecommendedAppMeta';
+import { RecommendedNotice } from './RecommendedNotice';
 import { recommendationLabels } from './recommendationLabels';
 import { SiteIcon } from './SiteIcon';
 
@@ -110,7 +111,7 @@ type Props = {
 export function Onboarding(props: Props) {
   const locale = getLocale();
   const [step, setStep] = useState(0);
-  const { recommended, status, retry } = props.recommendations;
+  const { recommended, status } = props.recommendations;
   const labels = recommendationLabels[locale];
 
   const existingUrls = useMemo(
@@ -153,15 +154,11 @@ export function Onboarding(props: Props) {
             <p class="ob-desc">
               おすすめアプリの一覧から、気になるものを「追加」でホーム画面に追加できます。あとからいつでも追加・削除できます。
             </p>
+            <RecommendedNotice recommendations={props.recommendations} />
             <div class="browse-list ob-browse-list">
               <MistlIntro app={mistl} />
               {status === 'loading' ? (
                 <p class="subtle recommend-empty" role="status" lang={locale}>{labels.loading}</p>
-              ) : status === 'error' ? (
-                <div class="recommend-empty" lang={locale}>
-                  <p class="subtle" role="alert">{labels.error}</p>
-                  <button type="button" class="ob-back" onClick={retry}>{labels.retry}</button>
-                </div>
               ) : recommended.length === 0 ? (
                 <p class="subtle recommend-empty" lang={locale}>{labels.empty}</p>
               ) : (

@@ -1828,6 +1828,31 @@ button.danger:active {
   padding: 24px 0;
 }
 
+.recommend-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  text-align: start;
+}
+
+.recommend-notice p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.recommend-notice .browse-add[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .app-grid-empty-actions {
   display: flex;
   flex-wrap: wrap;
