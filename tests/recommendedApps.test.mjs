@@ -252,3 +252,21 @@ test('TC Town is found by world-building words, apart from TC Space', () => {
     assert.deepEqual(search(query), ['tc-space'], query);
   }
 });
+
+test('TC Avatar is found by offline words and says what needs a network', () => {
+  const [avatar] = withAppGuides([
+    { ...legacy, id: 'tc-vrm-viewer', url: 'https://tik-choco.github.io/tc-vrm-viewer/', title: 'TC Avatar' },
+  ]);
+  for (const query of ['offline', 'Offline', 'オフライン', '离线', 'avatar', 'VRM', 'ライセンス', '许可']) {
+    assert.deepEqual(filterRecommendedApps([avatar], query, null), [avatar], query);
+  }
+
+  const expected = {
+    en: ['Local files', 'exported bundles', 'offline', 'share links', 'live rooms', 'need a network'],
+    ja: ['手元のファイル', '書き出し済みバンドル', 'オフライン', '共有リンク', 'ライブルーム', '要通信'],
+    zh: ['本地文件', '已导出的文件包', '离线', '分享链接', '实时房间', '需要联网'],
+  };
+  for (const [locale, phrases] of Object.entries(expected)) {
+    for (const phrase of phrases) assert.ok(describeApp(avatar, locale).includes(phrase), `${locale}: ${phrase}`);
+  }
+});

@@ -209,9 +209,9 @@ const GUIDES: Record<string, AppGuide> = {
     purposes: ['creative'],
     ai: 'none',
     description: {
-      en: 'View VRM avatars, check their license details, and play motions on them.',
-      ja: 'VRM アバターを表示し、ライセンス情報の確認やモーション再生ができるビューア。',
-      zh: '查看 VRM 头像，确认许可信息并播放动作。',
+      en: 'View VRM avatars, licenses and motions. Local files and exported bundles open offline; share links and live rooms need a network.',
+      ja: 'VRM アバターの表示とライセンス確認。手元のファイルや書き出し済みバンドルはオフライン可、共有リンクとライブルームは要通信。',
+      zh: '查看 VRM 头像、许可信息和动作。本地文件和已导出的文件包可离线打开；分享链接和实时房间需要联网。',
     },
     firstRun: {
       en: 'Open a .vrm file and play the built-in sample motion.',
