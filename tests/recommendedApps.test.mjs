@@ -235,3 +235,20 @@ test('filters by purpose and lists purposes in display order', () => {
   assert.deepEqual(filterRecommendedApps(apps, '', null, 'research').map((app) => app.id), ['b']);
   assert.deepEqual(filterRecommendedApps(apps, 'sample paper', null).map((app) => app.id), ['b']);
 });
+
+test('TC Town is found by world-building words, apart from TC Space', () => {
+  const site = (name, title) => ({ ...legacy, id: name, url: `https://tik-choco.github.io/${name}/`, title });
+  const apps = withAppGuides([site('tc-town', 'TC Town'), site('tc-space', 'TC Space')]);
+  const search = (query, purpose = null) => filterRecommendedApps(apps, query, null, purpose).map((app) => app.id);
+
+  for (const query of ['world', 'World setting', '世界設定', '世界観', '世界设定', '世界观']) {
+    assert.deepEqual(search(query), ['tc-town'], query);
+    assert.deepEqual(search(query, 'creative'), ['tc-town'], `${query} for creative work`);
+  }
+  for (const query of ['town', 'character', 'VRM', 'キャラクター', '音声通話', '角色', '语音通话']) {
+    assert.ok(search(query).includes('tc-town'), query);
+  }
+  for (const query of ['space', '3D', '歩き回', '走动']) {
+    assert.deepEqual(search(query), ['tc-space'], query);
+  }
+});

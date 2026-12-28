@@ -195,14 +195,14 @@ const GUIDES: Record<string, AppGuide> = {
     purposes: ['creative', 'play'],
     ai: 'optional',
     description: {
-      en: 'Create your own characters (with VRM avatars), then chat or talk with them by voice.',
-      ja: '自分だけのキャラクターを作って育て、会話や音声通話を楽しむアプリ（VRM 対応）。',
-      zh: '创建并培养专属角色（支持 VRM），与其聊天或语音通话。',
+      en: 'Write a world setting (place, era, rules), create characters for it (VRM avatars), and chat or talk by voice.',
+      ja: '世界設定（場所・時代・ルール）を書き、そこで暮らすキャラクターを作って育て、会話や音声通話を楽しむアプリ（VRM 対応）。',
+      zh: '用文字写下世界设定（地点、时代、规则），创建并培养生活在其中的专属角色（支持 VRM），与其聊天或语音通话。',
     },
     firstRun: {
-      en: 'Creating a character needs no AI; talking with it does.',
-      ja: 'キャラクター作成は AI なしで可能。会話には AI 設定が必要です。',
-      zh: '创建角色无需 AI；与角色对话需要设置 AI。',
+      en: 'Worlds and characters need no AI; talking does.',
+      ja: '世界観とキャラクターは AI なしで作成可。会話は要 AI。',
+      zh: '创建世界观和角色无需 AI；对话需要设置 AI。',
     },
   },
   'https://tik-choco.github.io/tc-vrm-viewer/': {
