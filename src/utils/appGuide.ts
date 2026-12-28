@@ -125,14 +125,14 @@ const GUIDES: Record<string, AppGuide> = {
     purposes: ['life', 'research'],
     ai: 'required',
     description: {
-      en: 'Record meetings, transcribe them in segments, and create minutes.',
-      ja: '会議を録音し、区切りごとに文字起こしして議事録を作るアプリ。',
-      zh: '录制会议，分段转写并生成会议纪要。',
+      en: 'Record meetings or import audio; AI transcription creates a transcript and meeting minutes.',
+      ja: '会議を録音、または音声ファイルを取り込み、AI で文字起こし（書き起こし）と議事録を作るアプリ。',
+      zh: '录制会议或导入音频，用 AI 转写成文字稿（录音转文字），并生成会议纪要。',
     },
     firstRun: {
-      en: 'Recording works right away; transcription and minutes need AI.',
-      ja: '録音はすぐ使えます。文字起こしと議事録には AI 設定が必要です。',
-      zh: '录音可直接使用；转写和纪要需要设置 AI。',
+      en: 'No AI needed to record, replay, reread or open the sample; set up AI to transcribe and make minutes.',
+      ja: 'AI なしで録音・再生・読み返し・サンプルを試せます。文字起こしと議事録には AI 設定が必要です。',
+      zh: '无需 AI 即可录音、回放、回看和打开示例；转写和会议纪要需要设置 AI。',
     },
   },
   'https://tik-choco.github.io/tc-note/': {

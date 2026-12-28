@@ -287,3 +287,33 @@ test('TC Storage is found by file transfer words and keeps transfer apart from s
     for (const phrase of phrases) assert.ok(describeApp(apps[0], locale).includes(phrase), `${locale}: ${phrase}`);
   }
 });
+
+test('TC Meeting is found by transcript words without hiding other apps, and says what needs AI', () => {
+  const site = (name, title) => ({ ...legacy, id: name, url: `https://tik-choco.github.io/${name}/`, title });
+  const apps = withAppGuides([
+    site('tc-meeting', 'TC Meeting'), site('tc-translate', 'TC Translate'),
+    site('tc-presenter', 'TC Presenter'), site('tc-music', 'TC Music'),
+  ]);
+  const search = (query) => filterRecommendedApps(apps, query, null).map((app) => app.id);
+
+  for (const query of [
+    'transcript', 'Transcription', 'meeting minutes', 'meetings', 'import audio',
+    '議事録', '書き起こし', '会議を録音', '音声ファイル', '会议纪要', '录音转文字', '文字稿', '导入音频',
+  ]) {
+    assert.deepEqual(search(query), ['tc-meeting'], query);
+  }
+  for (const query of ['transcribe', '文字起こし', '转写']) {
+    assert.deepEqual(search(query), ['tc-meeting', 'tc-translate'], query);
+  }
+
+  // Transcription is the main purpose, so the tag stays "needs AI" and the first step names what works without it.
+  assert.equal(apps[0].ai, 'required');
+  const expected = {
+    en: ['No AI needed to record, replay, reread or open the sample', 'set up AI to transcribe and make minutes'],
+    ja: ['AI なしで録音・再生・読み返し・サンプル', '文字起こしと議事録には AI 設定が必要'],
+    zh: ['无需 AI 即可录音、回放、回看和打开示例', '转写和会议纪要需要设置 AI'],
+  };
+  for (const [locale, phrases] of Object.entries(expected)) {
+    for (const phrase of phrases) assert.ok(firstRunOf(apps[0], locale).includes(phrase), `${locale}: ${phrase}`);
+  }
+});
