@@ -233,6 +233,8 @@ const GUIDES: Record<string, AppGuide> = {
       zh: '打开后即可用默认头像四处走动。',
     },
   },
+  // Follows the official site's ja, en and zh pages, checked 2026-12-29. AI is
+  // optional there: it voices the stand-in avatar and can generate spells.
   'https://www.tik-choco.com/linkai/': {
     purposes: ['play'],
     ai: 'optional',
