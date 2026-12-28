@@ -153,9 +153,9 @@ const GUIDES: Record<string, AppGuide> = {
     purposes: ['life'],
     ai: 'none',
     description: {
-      en: 'A drive in your browser: keep files in folders, share them by link, and sync with peers.',
-      ja: 'ブラウザで使うドライブ。ファイルをフォルダで整理し、リンクで共有、相手と同期できます。',
-      zh: '浏览器里的网盘：用文件夹整理文件，通过链接分享并与他人同步。',
+      en: 'A browser drive with folders, share links and sync. Also direct, one-time file transfer: keep both devices open; nothing is stored.',
+      ja: 'フォルダ整理・リンク共有・同期ができるブラウザのドライブ。保存せず一度だけ直接渡すファイル転送も可（両端末を開いたまま）。',
+      zh: '浏览器网盘：文件夹整理、链接分享、同步。另有一次性直接文件传输：两台设备都保持打开，不存入网盘。',
     },
     firstRun: {
       en: 'Upload a few files into a folder.',

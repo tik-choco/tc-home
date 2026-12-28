@@ -270,3 +270,20 @@ test('TC Avatar is found by offline words and says what needs a network', () => 
     for (const phrase of phrases) assert.ok(describeApp(avatar, locale).includes(phrase), `${locale}: ${phrase}`);
   }
 });
+
+test('TC Storage is found by file transfer words and keeps transfer apart from storing', () => {
+  const site = (name, title) => ({ ...legacy, id: name, url: `https://tik-choco.github.io/${name}/`, title });
+  const apps = withAppGuides([site('tc-storage', 'TC Storage'), site('tc-chat', 'TC Chat'), site('tc-note', 'TC Note')]);
+  for (const query of ['file transfer', 'File Transfer', 'ファイル転送', '文件传输', 'share link', 'リンク共有', '链接分享']) {
+    assert.deepEqual(filterRecommendedApps(apps, query, null).map((app) => app.id), ['tc-storage'], query);
+  }
+
+  const expected = {
+    en: ['drive', 'sync', 'direct, one-time file transfer', 'keep both devices open', 'nothing is stored'],
+    ja: ['ドライブ', '同期', '保存せず', '一度だけ直接', 'ファイル転送', '両端末を開いたまま'],
+    zh: ['网盘', '同步', '一次性直接文件传输', '两台设备都保持打开', '不存入网盘'],
+  };
+  for (const [locale, phrases] of Object.entries(expected)) {
+    for (const phrase of phrases) assert.ok(describeApp(apps[0], locale).includes(phrase), `${locale}: ${phrase}`);
+  }
+});
