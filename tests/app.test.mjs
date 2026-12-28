@@ -15,6 +15,7 @@ const music = BUILT_IN_APPS.find((app) => app.title === 'TC Music');
 // The fake browser must exist before the app is loaded.
 const env = installFakeDom();
 const { App } = await import('../src/app.tsx');
+const { requestOnboarding } = await import('../src/lib/onboarding.ts');
 
 const note = { id: 'a', url: 'https://example.com/note/', title: 'Note', hostname: 'example.com', addedAt: 2 };
 const draw = { id: 'b', url: 'https://apps.example.org/draw/', title: 'Draw', hostname: 'apps.example.org', addedAt: 1 };
@@ -368,3 +369,45 @@ test('a registry that never answers is given up on', async (t) => {
   await settle();
   assert.deepEqual(listedTitles(discoverBackdrop()), ['TC Music', 'TC Guild']);
 });
+
+const linkai = {
+  id: 'l', url: 'https://tik-choco.github.io/tc-website/', title: '零界オンライン', hostname: 'tik-choco.github.io', addedAt: 1,
+};
+const LINKAI_URL = 'https://www.tik-choco.com/linkai/';
+
+test('Linkai Online added from an old registry entry is saved and opened at its current address', async () => {
+  await launch({ catalog: [linkai] });
+  await act(() => byLabel(container, 'Discover').click());
+  await act(() => byLabel(container, 'Add 零界オンライン').click());
+  assert.ok(byLabel(container, '零界オンライン (added)'), 'shown as added');
+  const [site] = JSON.parse(env.storage.getItem('tc-home-sites'));
+  assert.equal(site.url, LINKAI_URL);
+  assert.equal(site.hostname, 'www.tik-choco.com');
+  await act(() => tileFor('零界オンライン').click());
+  assert.deepEqual(env.opened, [[LINKAI_URL, ...OPEN_ARGS]]);
+  assert.equal(JSON.parse(env.storage.getItem(CACHE_KEY)).apps[0].url, linkai.url, 'the saved catalog stays as received');
+});
+
+for (const [name, url] of [['old', linkai.url], ['current', LINKAI_URL]]) {
+  test(`a saved old Linkai Online shortcut opens the current site and stays as saved (${name} registry entry)`, async () => {
+    const saved = [linkai, note];
+    await launch({ saved, catalog: [{ ...linkai, id: 'r', url }] });
+    await act(() => byLabel(container, 'Discover').click());
+    assert.ok(byLabel(discoverBackdrop(), '零界オンライン (added)'), 'Discover shows it as added');
+    assert.equal(byLabel(discoverBackdrop(), 'Add 零界オンライン'), null);
+
+    await act(() => tileFor('零界オンライン').click());
+    assert.deepEqual(env.opened, [[LINKAI_URL, ...OPEN_ARGS]]);
+    assert.equal(env.storage.getItem('tc-home-sites'), JSON.stringify(saved));
+  });
+
+  test(`the welcome guide shows a saved old Linkai Online shortcut as added (${name} registry entry)`, async () => {
+    // The guide opens by itself only on an empty start page, so ask for it.
+    await launch({ saved: [linkai], catalog: [{ ...linkai, id: 'r', url }] });
+    await act(() => requestOnboarding());
+    await act(() => find(container, (el) => el.localName === 'button' && el.textContent === 'はじめる').click());
+    const guide = find(container, (el) => el.getAttribute('role') === 'dialog');
+    assert.ok(byLabel(guide, '零界オンライン (added)'));
+    assert.equal(byLabel(guide, 'Add 零界オンライン'), null);
+  });
+}

@@ -233,18 +233,18 @@ const GUIDES: Record<string, AppGuide> = {
       zh: '打开后即可用默认头像四处走动。',
     },
   },
-  'https://tik-choco.github.io/tc-website/': {
+  'https://www.tik-choco.com/linkai/': {
     purposes: ['play'],
-    ai: 'none',
+    ai: 'optional',
     description: {
-      en: 'Website for the online game Linkai Online (in Japanese): build a home and adventure with friends.',
-      ja: 'オンラインゲーム「零界オンライン」の紹介サイト。家を建て、仲間と暮らし、冒険できます。',
-      zh: '网络游戏《零界Online》的介绍网站（日语）：建造家园，与伙伴一起冒险。',
+      en: 'Linkai Online, a sandbox game in your browser: build a home in the forest, craft magic and explore with friends.',
+      ja: 'ブラウザで遊べるサンドボックスゲーム「零界オンライン」。森に家を建て、魔法を作り、仲間と旅できます。',
+      zh: '浏览器沙盒游戏《零界在线》：在森林里建造家园、创造魔法，与伙伴一起探索。',
     },
     firstRun: {
-      en: 'Read about the game, then join from its Discord.',
-      ja: 'ゲームの紹介を読み、Discord から参加できます。',
-      zh: '阅读游戏介绍后，可通过 Discord 加入。',
+      en: 'Press “Play the game” on the official site; no install, on PC or phone. In development.',
+      ja: '公式サイトの「ゲームを始める」から、PC やスマホですぐ遊べます（インストール不要・開発中）。',
+      zh: '在官方网站点击“开始游戏”，电脑和手机均可游玩，无需安装（开发中）。',
     },
   },
   'https://booth.pm/ja/items/1764954': {

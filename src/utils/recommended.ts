@@ -1,5 +1,5 @@
 import { AI_NEEDS, PURPOSES, findAppGuide, type AiNeed, type Purpose } from './appGuide';
-import { normalizeUrlKey, type Site } from './site';
+import { currentUrl, normalizeUrlKey, type Site } from './site';
 
 const LOCALES = ['en', 'ja', 'zh'] as const;
 type Locale = (typeof LOCALES)[number];
@@ -94,6 +94,14 @@ function parseApp(value: unknown): RecommendedApp | null {
 export function parseRecommendedApps(data: unknown): RecommendedApp[] {
   if (!Array.isArray(data)) throw new Error('Invalid recommendations catalog');
   return data.map(parseApp).filter((app) => app !== null);
+}
+
+// Lists moved apps under their current address.
+export function withCurrentUrls(apps: RecommendedApp[]): RecommendedApp[] {
+  return apps.map((app) => {
+    const url = currentUrl(app.url);
+    return url === app.url ? app : { ...app, url, hostname: hostnameOf(url) };
+  });
 }
 
 // Apps listed even before the registry has them. A registry entry with the

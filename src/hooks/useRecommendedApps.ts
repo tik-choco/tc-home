@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { parseRecommendedApps, withAppGuides, withBuiltInApps, type RecommendedApp } from '../utils/recommended';
+import { parseRecommendedApps, withAppGuides, withBuiltInApps, withCurrentUrls, type RecommendedApp } from '../utils/recommended';
 import { loadSavedCatalog, saveCatalog } from '../utils/recommendedCache';
 
 const RECOMMENDED_URL = 'https://raw.githubusercontent.com/tik-choco/tc-registry/main/apps.json';
@@ -14,7 +14,7 @@ type Catalog = {
   savedAt: number | null;
 };
 
-const listed = (apps: RecommendedApp[]) => withAppGuides(withBuiltInApps(apps));
+const listed = (apps: RecommendedApp[]) => withAppGuides(withBuiltInApps(withCurrentUrls(apps)));
 
 function fallbackCatalog(): Catalog {
   const saved = loadSavedCatalog();

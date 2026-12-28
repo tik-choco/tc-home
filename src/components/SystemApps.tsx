@@ -1,7 +1,7 @@
 import { getLocale } from '../utils/locale';
 import { useMemo } from 'preact/hooks';
 import type { Ref } from 'preact';
-import { normalizeUrlKey, type Site } from '../utils/site';
+import { addedUrlKeys, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { AppTile } from './AppTile';
 import { RecommendedPanel } from './RecommendedPanel';
@@ -50,7 +50,7 @@ export function SystemApps({
   const labels = toolbarLabels[locale];
 
   const existingUrls = useMemo(
-    () => new Set(sites.map((site) => normalizeUrlKey(site.url))),
+    () => addedUrlKeys(sites),
     [sites],
   );
 

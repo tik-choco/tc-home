@@ -59,6 +59,23 @@ export function normalizeUrlKey(url: string) {
   }
 }
 
+// Apps whose top page moved, by the key of the old address. Only the exact old
+// top page is listed; other pages under it still open as they are.
+const MOVED_URLS = new Map([
+  [normalizeUrlKey('https://tik-choco.github.io/tc-website/'), 'https://www.tik-choco.com/linkai/'],
+]);
+
+// The address to open or compare for a listed or saved app. Saved sites keep
+// the address they were saved with, so synced and exported data stays the same.
+export function currentUrl(url: string) {
+  return MOVED_URLS.get(normalizeUrlKey(url)) ?? url;
+}
+
+// Keys of the apps already on the home screen, for "added" labels.
+export function addedUrlKeys(sites: Site[]) {
+  return new Set(sites.map((site) => normalizeUrlKey(currentUrl(site.url))));
+}
+
 export function makeTitle(hostname: string) {
   return hostname.replace(/^www\./i, '').split('.')[0] || 'Site';
 }

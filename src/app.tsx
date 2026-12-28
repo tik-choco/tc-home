@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
-import { makeTitle, validateWebsiteAddress, Site } from './utils/site';
+import { currentUrl, makeTitle, validateWebsiteAddress, Site } from './utils/site';
 import { toSite } from './utils/recommended';
 import { useSites } from './hooks/useSites';
 import { useRecommendedApps } from './hooks/useRecommendedApps';
@@ -35,7 +35,7 @@ const firstSaveLabels = {
 };
 
 function openSite(url: string) {
-  window.open(url, '_blank', 'noopener,noreferrer');
+  window.open(currentUrl(url), '_blank', 'noopener,noreferrer');
 }
 
 export function App() {

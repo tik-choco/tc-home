@@ -96,3 +96,11 @@ test('still drops trivially repeated URLs, keeping the first', () => {
   ] }));
   assert.deepEqual(result.sites.map((item) => item.id), ['a']);
 });
+
+test('importing keeps moved addresses as they are and compares them as before', () => {
+  const urls = ['https://tik-choco.github.io/tc-website/', 'https://www.tik-choco.com/linkai/'];
+  const sites = urls.map((url, index) => ({ id: String(index), url, title: 'Linkai', hostname: new URL(url).hostname, addedAt: 1 }));
+  const result = parseHomeExport(JSON.stringify({ format: 'tc-home-export', version: 1, exportedAt: 1, sites, settings: {} }));
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.sites, sites);
+});

@@ -14,8 +14,10 @@ import {
   toSite,
   withAppGuides,
   withBuiltInApps,
+  withCurrentUrls,
 } from '../src/utils/recommended.ts';
 import { findAppGuide } from '../src/utils/appGuide.ts';
+import { currentUrl } from '../src/utils/site.ts';
 
 const legacy = {
   id: 'a',
@@ -175,7 +177,7 @@ test('saves a recommended app without its metadata', () => {
 
 test('every app the registry lists gets a purpose, a first step and its AI need', () => {
   const registry = [
-    'https://tik-choco.github.io/tc-website/', 'https://github.com/tik-choco-lab/mistlib',
+    'https://www.tik-choco.com/linkai/', 'https://github.com/tik-choco-lab/mistlib',
     'https://tik-choco.github.io/tc-pdf-viewer/', 'https://booth.pm/ja/items/1764954',
     'https://tik-choco.github.io/tc-storage/', 'https://tik-choco.github.io/tc-note/',
     'https://tik-choco.github.io/tc-translate/', 'https://tik-choco.github.io/tc-vrm-viewer/',
@@ -315,5 +317,38 @@ test('TC Meeting is found by transcript words without hiding other apps, and say
   };
   for (const [locale, phrases] of Object.entries(expected)) {
     for (const phrase of phrases) assert.ok(firstRunOf(apps[0], locale).includes(phrase), `${locale}: ${phrase}`);
+  }
+});
+
+const LINKAI_URL = 'https://www.tik-choco.com/linkai/';
+
+test('only the old Linkai Online top page is read as the current official site', () => {
+  for (const url of [
+    'https://tik-choco.github.io/tc-website/', 'https://tik-choco.github.io/tc-website',
+    'http://TIK-CHOCO.github.io/tc-website/', LINKAI_URL,
+  ]) assert.equal(currentUrl(url), LINKAI_URL, url);
+  for (const url of [
+    'https://tik-choco.github.io/tc-website/about/', 'https://tik-choco.github.io/tc-website/en/',
+    'https://tik-choco.github.io/tc-website/?a=1', 'https://tik-choco.github.io/tc-website/#news',
+    'https://tik-choco.github.io/TC-Website/', 'https://tik-choco.github.io/tc-note/', 'not a url', '',
+  ]) assert.equal(currentUrl(url), url);
+});
+
+test('Linkai Online is described in three languages, from the old or the current registry address', () => {
+  const expected = {
+    en: [['sandbox game', 'browser', 'build a home', 'magic'], ['official site', 'no install', 'In development']],
+    ja: [['サンドボックスゲーム', '零界オンライン', '家を建て', '魔法'], ['公式サイト', 'インストール不要', '開発中']],
+    zh: [['沙盒游戏', '零界在线', '建造家园', '魔法'], ['官方网站', '无需安装', '开发中']],
+  };
+  for (const url of ['https://tik-choco.github.io/tc-website/', LINKAI_URL]) {
+    const [app] = withAppGuides(withCurrentUrls([{ ...legacy, url, title: '零界オンライン' }]));
+    assert.equal(app.url, LINKAI_URL);
+    assert.equal(app.id, legacy.id);
+    if (url !== LINKAI_URL) assert.equal(app.hostname, 'www.tik-choco.com');
+    for (const [locale, [description, firstRun]] of Object.entries(expected)) {
+      for (const phrase of description) assert.ok(describeApp(app, locale).includes(phrase), `${locale}: ${phrase}`);
+      for (const phrase of firstRun) assert.ok(firstRunOf(app, locale).includes(phrase), `${locale}: ${phrase}`);
+      assert.doesNotMatch(firstRunOf(app, locale), /Discord/);
+    }
   }
 });

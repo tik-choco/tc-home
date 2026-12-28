@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { getLocale } from '../utils/locale';
-import { normalizeUrlKey, type Site } from '../utils/site';
+import { addedUrlKeys, normalizeUrlKey, type Site } from '../utils/site';
 import type { useRecommendedApps } from '../hooks/useRecommendedApps';
 import { splitMistl } from '../utils/mistl';
 import { AddAppButton } from './AddAppButton';
@@ -115,7 +115,7 @@ export function Onboarding(props: Props) {
   const labels = recommendationLabels[locale];
 
   const existingUrls = useMemo(
-    () => new Set(props.sites.map((site) => normalizeUrlKey(site.url))),
+    () => addedUrlKeys(props.sites),
     [props.sites],
   );
   const { mistl, rest: sortedRecommended } = useMemo(
