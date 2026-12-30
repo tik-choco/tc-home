@@ -1919,6 +1919,13 @@ button.danger:active {
     padding: 12px;
   }
 
+  /* Narrow rows would cut off the end of a description, where app guides
+     say what needs a network, and touch has no title tooltip. */
+  .browse-meta .browse-description {
+    display: block;
+    overflow: visible;
+  }
+
   .grid-head {
     flex-direction: column;
     align-items: flex-start;
@@ -2220,4 +2227,10 @@ button.danger:active {
   flex-shrink: 0;
   max-height: min(38vh, 300px);
   margin-top: 2px;
+}
+
+/* This list is narrow at every window width, so show descriptions in full. */
+.ob-browse-list .browse-meta .browse-description {
+  display: block;
+  overflow: visible;
 }
